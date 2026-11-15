@@ -1,26 +1,33 @@
 package com.example.demo.Controller;
 
+import com.example.demo.DTO.SIgnUpDTO;
 import com.example.demo.Model.User;
-import com.example.demo.Repository.UserSignInRepository;
+import com.example.demo.Repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@RequestMapping("/api/users")
-@CrossOrigin(origins = "http://localhost:5173")
 @RestController
-
+@RequestMapping("/api/")
+@CrossOrigin
 public class AuthController {
 
     @Autowired
-    private UserSignInRepository userSignInRepository;
+    private UserRepository userRepository;
 
     
     @PostMapping("/signup")
-    public ResponseEntity<User> registerUser(@RequestBody User user) {
+    public ResponseEntity<User> registerUser(@RequestBody SIgnUpDTO dto) {
         try {
-            User savedUser = userSignInRepository.save(user);
+            User savedUser = User.builder()
+                    .email(dto.email())
+                    .mobileNo(dto.mobileNo())
+                    .role(User.Role.USER)
+                    .username(dto.username())
+                    .build();
+
+            userRepository.save(savedUser);
             return ResponseEntity.ok(savedUser);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -31,7 +38,7 @@ public class AuthController {
     public ResponseEntity<?> loginUser(@RequestBody User user) {
         String username = user.getUsername();
         String password = user.getPassword();
-        User existingUser = userSignInRepository.findByUsername(username);
+        User existingUser = userRepository.findByUsername(username);
 
         if (existingUser == null) {
             return ResponseEntity.status(404).body("User not found");

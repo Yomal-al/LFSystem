@@ -1,0 +1,34 @@
+package com.example.demo.Model;
+
+import jakarta.persistence.*;
+
+import java.util.Date;
+import java.util.UUID;
+
+public class Item {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private UUID id;
+
+    @Column
+    private String itemName;
+
+    @Column
+    private String itemDescription;
+
+    @Column
+    private Date itemLostDate;
+
+    @Column
+    private Date itemFoundDate;
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private Status itemStatus;
+
+
+    public enum Status {
+        LOST,FOUND,DELETED
+    }
+}
+
