@@ -3,6 +3,8 @@ package com.example.demo.Model;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
 
 @Entity
 @Table(name = "user_info")
@@ -14,11 +16,17 @@ import lombok.*;
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-    @Column(name ="username")
-    private String username;
+    @Column(name ="fname")
+    private String firstname;
+
+    @Column(name = "lname")
+    private String lastname;
+
+    @Column(name = "address")
+    private String address;
 
     @Column(nullable = false, unique = true)
     private String email;
