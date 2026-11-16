@@ -1,53 +1,46 @@
 package com.example.demo.Controller;
 
-import com.example.demo.DTO.SIgnUpDTO;
+import com.example.demo.DTO.SignUpDTO;
+import com.example.demo.DTO.SignInDTO;
 import com.example.demo.Model.User;
-import com.example.demo.Repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.example.demo.Service.UserService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/")
-@CrossOrigin
+@CrossOrigin(origins = "http://localhost:5173")
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserService userService;
 
     
     @PostMapping("/signup")
-    public ResponseEntity<User> registerUser(@RequestBody SIgnUpDTO dto) {
+    public ResponseEntity<String> registerUser(@Valid @RequestBody SignUpDTO dto) {
         try {
-            User savedUser = User.builder()
-                    .email(dto.email())
-                    .mobileNo(dto.mobileNo())
-                    .role(User.Role.USER)
-                    .username(dto.username())
-                    .build();
+            userService.register(dto);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body("Account created successfully");
 
-            userRepository.save(savedUser);
-            return ResponseEntity.ok(savedUser);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
         }
+
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody User user) {
-        String username = user.getUsername();
-        String password = user.getPassword();
-        User existingUser = userRepository.findByUsername(username);
+    @PostMapping("/signin")
+    public ResponseEntity<Map<String ,String>> loginUser(@RequestBody SignInDTO dto) {
 
-        if (existingUser == null) {
-            return ResponseEntity.status(404).body("User not found");
-        }
-        if (!existingUser.getPassword().equals(password)) {
-            return ResponseEntity.status(401).body("Incorrect password");
-        }
-
-        return ResponseEntity.ok(existingUser);
+        String token = userService.login(dto);
+        return ResponseEntity.ok(Map.of("token", token));
     }
+
+
 
 }
