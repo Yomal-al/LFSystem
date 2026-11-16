@@ -1,25 +1,25 @@
 package com.example.demo.Service;
 
-import com.example.demo.DTO.SIgnUpDTO;
+import com.example.demo.DTO.SignInDTO;
+import com.example.demo.DTO.SignUpDTO;
 import com.example.demo.Model.User;
 import com.example.demo.Repository.UserRepository;
 import com.example.demo.config.PasswordConfig;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @Service
-@AllArgsConstructor
-@NoArgsConstructor
+@RequiredArgsConstructor
 public class UserService {
 
-    private UserRepository userRepository;
-    private PasswordConfig passwordConfig;
+    private final UserRepository userRepository;
+    private final PasswordConfig passwordConfig;
+    private final JWTService jwtService;
 
-    public User register(@RequestBody SIgnUpDTO dto) {
+    public User register(@RequestBody SignUpDTO dto) {
 
-       if(userRepository.findByEmail(dto.email())) {
+       if(userRepository.existsByEmail(dto.email())) {
            throw new IllegalArgumentException("Email Already Exists");
        }
        User user = User.builder()
@@ -33,6 +33,20 @@ public class UserService {
                .build();
 
        return userRepository.save(user);
+
+    }
+
+    public JWTService login(@RequestBody SignInDTO dto) {
+
+        if(userRepository.existsByEmail(dto.email())) {
+
+
+
+            return jwtService.generateToken(dto.email());
+
+
+        }
+        throw new IllegalArgumentException("User doesn t Exists");
 
     }
 
