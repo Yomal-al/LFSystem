@@ -46,7 +46,7 @@ public class UserService {
             throw new BadCredentialsException("Invalid password");
         }
 
-        return jwtService.generateToken(user.getEmail());
+        return jwtService.generateToken(user);
     }
 
 
