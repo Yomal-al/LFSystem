@@ -6,6 +6,7 @@ import com.example.demo.Model.User;
 import com.example.demo.Repository.UserRepository;
 import com.example.demo.config.PasswordConfig;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -36,18 +37,16 @@ public class UserService {
 
     }
 
-    public JWTService login(@RequestBody SignInDTO dto) {
+    public String login(SignInDTO dto) {
+        User user = userRepository.findByEmail(dto.email())
+                .orElseThrow(() ->
+                        new BadCredentialsException("Invalid email"));
 
-        if(userRepository.existsByEmail(dto.email())) {
-
-
-
-            return jwtService.generateToken(dto.email());
-
-
+        if (!passwordConfig.passwordEncoder().matches(dto.password(), user.getPassword())) {
+            throw new BadCredentialsException("Invalid password");
         }
-        throw new IllegalArgumentException("User doesn t Exists");
 
+        return jwtService.generateToken(user.getEmail());
     }
 
 

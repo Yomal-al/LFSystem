@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/")
 @CrossOrigin(origins = "http://localhost:5173")
@@ -20,10 +22,11 @@ public class AuthController {
 
     
     @PostMapping("/signup")
-    public ResponseEntity<User> registerUser(@Valid @RequestBody SignUpDTO dto) {
+    public ResponseEntity<String> registerUser(@Valid @RequestBody SignUpDTO dto) {
         try {
             userService.register(dto);
-            return ResponseEntity.status(HttpStatus.CREATED).build();
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body("Account created successfully");
 
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
@@ -31,14 +34,11 @@ public class AuthController {
 
     }
 
-    @PostMapping("/login")
-    public ResponseEntity<?> loginUser(@RequestBody SignInDTO) {
+    @PostMapping("/signin")
+    public ResponseEntity<Map<String ,String>> loginUser(@RequestBody SignInDTO dto) {
 
-        try {
-            userService.e
-        }
-
-        return  ResponseEntity.status(HttpStatus.OK).build();
+        String token = userService.login(dto);
+        return ResponseEntity.ok(Map.of("token", token));
     }
 
 
