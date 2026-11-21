@@ -10,6 +10,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -49,6 +51,12 @@ public class UserService {
         return jwtService.generateToken(user.getEmail());
     }
 
+
+    public List<User> getUsers(){
+
+        return  userRepository.findAll();
+
+    }
 
 
 }

@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -42,6 +43,12 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token", token));
     }
 
+    @GetMapping("/users")
+    public List<User> getUsers(@RequestParam(required = false) String email) {
+
+        return userService.getUsers();
+
+    }
 
 
 }
