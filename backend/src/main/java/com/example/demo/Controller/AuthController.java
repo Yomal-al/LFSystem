@@ -4,12 +4,14 @@ import com.example.demo.DTO.SignUpDTO;
 import com.example.demo.DTO.SignInDTO;
 import com.example.demo.Model.User;
 import com.example.demo.Service.UserService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -41,6 +43,12 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token", token));
     }
 
+    @GetMapping("/users")
+    public List<User> getUsers(@RequestParam(required = false) String email) {
+
+        return userService.getUsers();
+
+    }
 
 
 }

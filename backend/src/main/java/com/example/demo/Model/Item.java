@@ -7,11 +7,18 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "item")
-public class Item {
+public  class Item {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column
+    Date date;
 
     @Column
     private String itemName;
