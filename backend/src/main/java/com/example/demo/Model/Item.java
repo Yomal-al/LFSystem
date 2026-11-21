@@ -13,6 +13,13 @@ public  class Item {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @Column
+    Date date;
+
     @Column
     private String itemName;
 

@@ -3,11 +3,13 @@ package com.example.demo.Controller;
 import com.example.demo.Model.Item;
 import com.example.demo.Repository.ItemRepository;
 import com.example.demo.Service.ItemService;
+import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -17,10 +19,18 @@ public class ItemController {
 
     private  final ItemService itemService;
 
-    @GetMapping
+
+    @GetMapping("/lostitems")
     public ResponseEntity<List<Item>> getLostItems() {
 
-        return ResponseEntity.ok(itemService.getItems());
+        return ResponseEntity.ok(itemService.getLostItem());
+
+    }
+
+    @GetMapping()
+    public ResponseEntity<List<Item>> getItemForUser(@RequestParam @Email String email) {
+
+        return ResponseEntity.ok(itemService.getItemsByUser(email));
 
     }
 }
