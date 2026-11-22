@@ -1,9 +1,37 @@
 "use client";
 
-import { Link } from "react-router-dom";
+import {Link, useNavigate} from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
+import {useState} from "react";
+
+// @ts-ignore
+import api from "../api.js";
 
 export default function SignIn() {
+
+
+        const navigate = useNavigate();
+        const [error, setError] = useState("");
+
+        async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+            event.preventDefault();
+            setError("");
+
+            const formData = new FormData(event.currentTarget);
+
+            try {
+                const response = await api.post("/signin", {
+                    email: formData.get("email"),
+                    password: formData.get("password"),
+                });
+
+                localStorage.setItem("token", response.data.token);
+                navigate("/");
+            } catch {
+                setError("Sign-in failed. Check your email and password.");
+            }
+        }
+
     return (
         <>
             <div>
@@ -26,7 +54,7 @@ export default function SignIn() {
                 <span className="h-px flex-1 bg-black/15 dark:bg-white/15" />
             </div>
 
-            <form className="space-y-5" onSubmit={(event) => event.preventDefault()}>
+            <form className="space-y-5" onSubmit={handleSubmit}>
                 <Field
                     id="email"
                     label="Email"
@@ -64,6 +92,7 @@ export default function SignIn() {
                 >
                     Sign in
                 </button>
+                {error && <p className="text-sm text-red-600">{error}</p>}
             </form>
 
             <p className="mt-8 text-center text-sm text-black/60 dark:text-white/55">

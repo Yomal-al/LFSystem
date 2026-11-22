@@ -39,6 +39,25 @@ public class UserService {
 
     }
 
+    public User registerAdmin(@RequestBody SignUpDTO dto) {
+
+        if(userRepository.existsByEmail(dto.email())) {
+            throw new IllegalArgumentException("Email Already Exists");
+        }
+        User user = User.builder()
+                .email(dto.email())
+                .password(passwordConfig.passwordEncoder().encode(dto.password()))
+                .mobileNo(dto.mobileNo())
+                .role(User.Role.ADMIN)
+                .firstname(dto.firstName())
+                .lastname(dto.lastName())
+                .address(dto.address())
+                .build();
+
+        return userRepository.save(user);
+
+    }
+
     public String login(SignInDTO dto) {
         User user = userRepository.findByEmail(dto.email())
                 .orElseThrow(() ->
