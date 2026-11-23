@@ -44,11 +44,13 @@ public class AuthController {
     }
 
     @GetMapping("/users")
-    public List<User> getUsers(@RequestParam(required = false) String email) {
+    public List<User> getUsers() {
 
         return userService.getUsers();
 
     }
+
+
 
 
     @PostMapping("/registerAdmin")

@@ -5,7 +5,7 @@ import { SocialButton } from "../components/socialButton.tsx";
 import {useState} from "react";
 
 // @ts-ignore
-import api from "../api.js";
+import api from "../../api.js";
 
 export default function SignIn() {
 

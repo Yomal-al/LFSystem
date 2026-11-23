@@ -47,7 +47,10 @@ public class User {
     private Role role;
 
 
+    @AllArgsConstructor
+    @ToString
     public enum Role {
         ADMIN, USER;
+
     }
 }
