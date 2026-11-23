@@ -1,10 +1,43 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";import { Link ,useNavigate} from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
-import { Link } from "react-router-dom";
+// @ts-ignore
+import api from "../../api.js";
 
 export default function SignUp() {
+
+    const navigate = useNavigate();
+    const [error, setError] = useState("");
+
+    async function handleSignUp(event:  FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setError("");
+
+        const formData = new FormData(event.currentTarget);
+
+        try {
+            const signupData = {
+                email: formData.get("email"),
+                password: formData.get("password"),
+                firstName: formData.get("firstName"),
+                lastName: formData.get("lastName"),
+                mobileNo: formData.get("mobileNo"),
+                address: formData.get("address"),
+            };
+
+            await api.post("/signup",signupData);
+
+            navigate("/login");
+
+        } catch {
+            setError("Sign-in failed. Check your email and password.");
+        }
+
+    }
+
+
+
     return (
         <>
             <div>
@@ -16,24 +49,42 @@ export default function SignUp() {
                 </p>
             </div>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2">
-                <SocialButton icon={<GoogleIcon />} label="Sign up with Google" />
-                <SocialButton icon={<AppleIcon />} label="Sign up with Apple" />
-            </div>
 
-            <div className="my-10 text-center text-xl font-medium text-black/60 dark:text-white/50">
-                or
-            </div>
 
-            <form className="space-y-5">
-                <div className="grid gap-5 sm:grid-cols-2">
-                    <FieldBox label="First Name" placeholder="First name" />
-                    <FieldBox label="Last Name" placeholder="Last name" />
+
+
+            <form className="space-y-5" onSubmit={handleSignUp}>
+
+                <div className= "lg:py-3"></div>
+
+                <FieldBox id="email" label="Email" placeholder="example@domain.com" type="email" />
+                <div className="mt-1 grid gap-5 sm:grid-cols-2">
+                <FieldBox id="password" label="Password" placeholder="Enter a password" type="password" />
+                <FieldBox id="password" label="Password" placeholder="Enter a password" type="password" />
                 </div>
-                <FieldBox label="Email" placeholder="example@domain.com" type="email" />
-                <FieldBox label="Password" placeholder="Enter a password" type="password" />
 
-                <div className="space-y-4 pt-2 text-sm leading-5 text-black/50 dark:text-white/50 sm:text-[15px]">
+
+                <FieldBox id="mobileNo" label="Mobile Number" placeholder="Mobile number" />
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <FieldBox id="firstName" label="First Name" placeholder="First name" />
+                    <FieldBox id="lastName" label="Last Name" placeholder="Last name" />
+                </div>
+                <FieldBox id="address" label="Address" placeholder="Address" />
+                <div className="flex min-h-[54px] items-center rounded-lg border border-dashed border-black/25 px-3 text-xs text-black/50 dark:border-white/20 dark:text-white/50" aria-label="Cloudflare Turnstile placeholder">
+                    Cloudflare bot verification will appear here
+                </div>
+
+
+                <div className="my-2 text-center text-xl font-medium text-black/60 dark:text-white/50">
+                    or
+                </div>
+
+                <div className="mt-1 grid gap-5 sm:grid-cols-2">
+                    <SocialButton icon={<GoogleIcon />} label="Sign up with Google" />
+                    <SocialButton icon={<AppleIcon />} label="Sign up with Apple" />
+                </div>
+                
+                <div className="space-y-3 pt-2 text-sm leading-5 text-black/50 dark:text-white/50 sm:text-[15px]">
 
                     <CheckboxLine>
                         By creating an account, you agree to our{" "}
@@ -45,8 +96,17 @@ export default function SignUp() {
                             Privacy Policy
                         </a>
                     </CheckboxLine>
+
+
                 </div>
 
+
+                <button
+                    type="submit"
+                    className="mt-9 flex h-11 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black text-xl font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85"
+                >
+                    Submit
+                </button>
                 <p className="mt-8 text-center text-sm text-black/60 dark:text-white/55">
                     Already have an account?{" "}
                     <Link to="/login" className="font-medium text-black underline underline-offset-2 dark:text-white">
@@ -54,22 +114,18 @@ export default function SignUp() {
                     </Link>
                 </p>
 
-                <button
-                    type="submit"
-                    className="mt-9 flex h-12 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black text-xl font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85"
-                >
-                    Submit
-                </button>
             </form>
         </>
     );
 }
 
 function FieldBox({
+                      id,
                       label,
                       placeholder,
                       type = "text",
                   }: {
+    id: string;
     label: string;
     placeholder: string;
     type?: string;
@@ -79,6 +135,8 @@ function FieldBox({
         <label className="flex h-14 items-center gap-4 rounded-[10px] border border-black/25 bg-white px-5 text-lg leading-none dark:border-white/15 dark:bg-white/5 xl:text-xl">
             <span className="shrink-0 text-black/60 dark:text-white/60">{label}</span>
             <input
+                id={id}
+                name={id}
                 type={type}
                 placeholder={placeholder}
                 aria-label={label}

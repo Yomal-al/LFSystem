@@ -44,11 +44,27 @@ public class AuthController {
     }
 
     @GetMapping("/users")
-    public List<User> getUsers(@RequestParam(required = false) String email) {
+    public List<User> getUsers() {
 
         return userService.getUsers();
 
     }
 
+
+
+
+    @PostMapping("/registerAdmin")
+    public ResponseEntity<String> registerAdmin(@RequestBody SignUpDTO dto) {
+
+        try {
+            userService.registerAdmin(dto);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body("Account created successfully");
+
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+        }
+
+    }
 
 }

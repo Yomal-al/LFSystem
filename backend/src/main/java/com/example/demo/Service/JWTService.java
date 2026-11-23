@@ -1,5 +1,6 @@
 package com.example.demo.Service;
 
+import com.example.demo.Model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -23,12 +24,12 @@ public class JWTService {
         this.secretKey= Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public String generateToken(String email) {
+    public String generateToken(String email, User.Role role) {
         Date now = new Date();
         return Jwts.builder()
                 .subject(email)
                 .issuedAt(now)
-                .claim("roles", "user")
+                .claim("role", role)
                 .expiration(new Date(now.getTime() + exptime))
                 .signWith(secretKey)
                 .compact();
