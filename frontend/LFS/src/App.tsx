@@ -5,6 +5,7 @@ import {Home} from "../src/pages/home.tsx";
 import {Steps} from "../src/components/steps.tsx";
 import AuthenticationPage from "../src/pages/AuthenticationPage.tsx";
 import UserDashboard from "../src/pages/UserDashboard.tsx";
+import AdminDashboard from "../src/pages/AdminDashboard.tsx";
 
 
 
@@ -18,7 +19,7 @@ export default function App() {
               <Route path="/signup" element={<SignUp />} />
           </Route>
           <Route path="*" element={<Navigate to="/home" replace />} />
-        <Route path="/home" element={<UserDashboard/>} />
+        <Route path="/home" element={<AdminDashboard/>} />
         <Route path="/home#how-it-works" element={<Steps/>} />
       </Routes>
   );

@@ -33,4 +33,11 @@ public class ItemController {
         return ResponseEntity.ok(itemService.getItemsByUser(email));
 
     }
+
+    @PostMapping()
+    public ResponseEntity<Item> addItem(){
+
+        return ResponseEntity.ok().build();
+    }
+
 }
