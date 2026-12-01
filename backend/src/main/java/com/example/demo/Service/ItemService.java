@@ -1,10 +1,11 @@
 package com.example.demo.Service;
 
 
-import com.example.demo.DTO.AddIemDTO;
+import com.example.demo.DTO.AddItemDTO;
 import com.example.demo.DTO.FoundItemDTO;
 import com.example.demo.Exceptions.ResourceNotFoundException;
 import com.example.demo.Model.Item;
+import com.example.demo.Model.User;
 import com.example.demo.Repository.ItemRepository;
 import com.example.demo.Repository.UserRepository;
 import jakarta.validation.constraints.Email;
@@ -42,17 +43,20 @@ public class ItemService {
 
         if(!exists){
             throw new ResourceNotFoundException(
-                    "No items found for user: " + email
+                    "No Lost items found for user: " + email
             );
         }
 
-        return itemRepository.findByUser_Email(email);
+        return itemRepository.findByLostUser_Email(email);
 
 
     }
 
     @Transactional
-    public Item addLostItem(AddIemDTO dto){
+    public Item addLostItem(AddItemDTO dto){
+
+        User user = userRepository.findById(dto.lostUser())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
 
         Item item =Item.builder()
@@ -60,6 +64,7 @@ public class ItemService {
                 .itemDescription(dto.itemDescription())
                 .itemLostDate(dto.itemLostDate())
                 .itemLostTime(LocalTime.now())
+                .lostUser(user)
                 .itemPublishedDate(LocalDate.now())
                 .itemPublishTime(LocalTime.now())
                 .build();
@@ -75,9 +80,14 @@ public class ItemService {
         Item item = itemRepository.findById(dto.id())
                 .orElseThrow(() -> new ResourceNotFoundException("No item found for id " + dto.id()));
 
+
+        User founder = userRepository.findById(dto.founderId())
+                .orElseThrow(() -> new ResourceNotFoundException("No user found for id " + dto.founderId()));
+
         item.setItemFoundDate(dto.itemFoundDate());
         item.setItemFoundTime(LocalTime.now());
-        item.setFoundUser(dto.founderId());
+        item.setFoundUser(founder);
+        item.setItemStatus(Item.Status.FOUND);
 
         itemRepository.save(item);
 

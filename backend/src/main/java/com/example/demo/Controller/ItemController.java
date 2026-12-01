@@ -1,6 +1,6 @@
 package com.example.demo.Controller;
 
-import com.example.demo.DTO.AddIemDTO;
+import com.example.demo.DTO.AddItemDTO;
 import com.example.demo.DTO.FoundItemDTO;
 import com.example.demo.Model.Item;
 import com.example.demo.Service.ItemService;
@@ -39,12 +39,12 @@ public class ItemController {
     }
 
     @PostMapping("/add_lost_item")
-    public ResponseEntity<Item> addLostItem(@Valid @RequestBody AddIemDTO dto){ //valid and request body into json through jackson
+    public ResponseEntity<Item> addLostItem(@Valid @RequestBody AddItemDTO dto){ //valid and request body into json through jackson
 
         Item item = itemService.addLostItem(dto);
 
         return ResponseEntity
-                .created(URI.create("/api/lost_items/" + item.getId()))
+                .created(URI.create("lost_items/" + item.getId()))
                 .body(item);
     }
 
