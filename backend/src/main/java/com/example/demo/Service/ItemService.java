@@ -1,18 +1,20 @@
 package com.example.demo.Service;
 
 
-import com.example.demo.Exceptions.GlobalExceptionHandler;
+import com.example.demo.DTO.AddIemDTO;
+import com.example.demo.DTO.FoundItemDTO;
 import com.example.demo.Exceptions.ResourceNotFoundException;
 import com.example.demo.Model.Item;
 import com.example.demo.Repository.ItemRepository;
 import com.example.demo.Repository.UserRepository;
 import jakarta.validation.constraints.Email;
-import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -21,14 +23,19 @@ public class ItemService {
     private final ItemRepository itemRepository;
     private final UserRepository userRepository;
 
+
+    @Transactional
     public List<Item> getItems() {
         return itemRepository.findAll();
     }
 
-    public List<Item> getLostItem(){
+
+    @Transactional
+    public List<Item> getLostItems(){
         return itemRepository.findByItemStatus(Item.Status.LOST);
     }
 
+    @Transactional
     public List<Item> getItemsByUser(@Email String email) {
 
         boolean exists= userRepository.existsByEmail(email);
@@ -42,6 +49,39 @@ public class ItemService {
         return itemRepository.findByUser_Email(email);
 
 
+    }
+
+    @Transactional
+    public Item addLostItem(AddIemDTO dto){
+
+
+        Item item =Item.builder()
+                .itemStatus(Item.Status.LOST)
+                .itemDescription(dto.itemDescription())
+                .itemLostDate(dto.itemLostDate())
+                .itemLostTime(LocalTime.now())
+                .itemPublishedDate(LocalDate.now())
+                .itemPublishTime(LocalTime.now())
+                .build();
+
+        itemRepository.save(item);
+
+        return  item;
+    }
+
+    @Transactional
+    public Item addFoundItem(FoundItemDTO dto){
+
+        Item item = itemRepository.findById(dto.id())
+                .orElseThrow(() -> new ResourceNotFoundException("No item found for id " + dto.id()));
+
+        item.setItemFoundDate(dto.itemFoundDate());
+        item.setItemFoundTime(LocalTime.now());
+        item.setFoundUser(dto.founderId());
+
+        itemRepository.save(item);
+
+        return item;
     }
 
 

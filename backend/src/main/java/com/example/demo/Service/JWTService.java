@@ -1,9 +1,7 @@
 package com.example.demo.Service;
-
 import com.example.demo.Model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -41,6 +39,16 @@ public class JWTService {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+    }
+
+    public String getToken(String authorization){
+
+        if (authorization != null && authorization.startsWith("Bearer")) {
+            return authorization.substring(7);
+        }else {
+            return "token error";
+        }
+
     }
 
 
