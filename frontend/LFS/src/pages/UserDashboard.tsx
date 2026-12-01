@@ -58,6 +58,7 @@ function StatusPill({ status }: { status?: ItemStatus }) {
 }
 
 export default function UserDashboard() {
+
   const email = useMemo(getTokenEmail, []);
   const name = displayName(email);
   const [items, setItems] = useState<Item[]>([]);

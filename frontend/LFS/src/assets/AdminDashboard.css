@@ -1,0 +1,63 @@
+.ad-actions { display: flex; gap: 8px; }
+.ad-secondary-button, .ad-refresh { display: inline-flex; min-height: 38px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #dfe3d9; border-radius: 8px; background: #fff; padding: 0 13px; color: #52634f; font-size: 10px; font-weight: 600; cursor: pointer; }
+.ad-secondary-button:hover, .ad-refresh:hover { background: #f3f5ef; }
+.ad-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ad-directory { margin-top: 17px; padding: 20px; }
+.ad-refresh:disabled { opacity: .55; cursor: wait; }
+.ad-toolbar { display: flex; gap: 9px; margin: 18px 0 12px; }
+.ad-role-filter { min-width: 125px; border: 1px solid #ecece6; border-radius: 7px; background: #fff; padding: 0 10px; color: #60665d; font-size: 10px; }
+.ad-table-wrap { overflow: auto; border: 1px solid #eeefe9; border-radius: 8px; }
+.ad-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 10px; }
+.ad-table th { height: 36px; border-bottom: 1px solid #e9eae3; background: #f8f8f5; padding: 0 12px; color: #92958a; font-size: 8px; letter-spacing: .8px; }
+.ad-table td { height: 57px; border-bottom: 1px solid #f0f0eb; padding: 7px 12px; color: #656a61; white-space: nowrap; }
+.ad-table tbody tr:last-child td { border-bottom: 0; }
+.ad-person { display: flex; align-items: center; gap: 9px; }
+.ad-person-avatar { display: grid; width: 31px; height: 31px; flex: 0 0 auto; place-items: center; border-radius: 50%; background: #eaf0e9; color: #4c6d50; font-weight: 700; }
+.ad-avatar-admin { background: #f3eddf; color: #9b7745; }
+.ad-person > span:last-child { display: grid; gap: 3px; }
+.ad-person strong { color: #3f463d; font-size: 10px; }
+.ad-person small { color: #a0a197; font-size: 8px; }
+.ad-role-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 18px; padding: 5px 8px; font-size: 8px; font-weight: 700; }
+.ad-role-user { background: #edf2ea; color: #5d7659; }
+.ad-role-admin { background: #f4efe3; color: #947440; }
+.ad-table-state { height: 100px !important; color: #93968b !important; text-align: center; }
+.ad-table-footer { display: flex; justify-content: space-between; gap: 12px; padding-top: 12px; color: #9a9c92; font-size: 9px; }
+.ad-dismiss { display: grid; margin-left: auto; place-items: center; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.ad-modal-backdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; overflow: auto; background: #15201980; padding: 20px; backdrop-filter: blur(3px); }
+.ad-modal { width: min(520px, 100%); max-height: calc(100vh - 40px); overflow: auto; border: 1px solid #e5e8df; border-radius: 14px; background: #fff; padding: 22px; box-shadow: 0 24px 75px #10171040; }
+.ad-modal > header { display: flex; align-items: center; gap: 11px; }
+.ad-modal-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; color: #55724f; background: #eaf0e8; }
+.ad-modal h2 { margin: 4px 0 0; color: #273029; font: 650 18px Manrope, sans-serif; }
+.ad-modal-close { display: grid; width: 32px; height: 32px; margin-left: auto; place-items: center; border: 0; border-radius: 7px; background: transparent; color: #85897e; cursor: pointer; }
+.ad-modal-desc { margin: 14px 0 18px; color: #7e847a; font-size: 11px; line-height: 1.6; }
+.ad-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 11px; }
+.ad-form-grid label { display: grid; gap: 6px; color: #60665d; font-size: 10px; font-weight: 600; }
+.ad-form-grid .ad-full { grid-column: 1 / -1; }
+.ad-form-grid input { width: 100%; min-height: 36px; border: 1px solid #e6e9e0; border-radius: 7px; outline: 0; background: #fdfdfb; padding: 8px 10px; color: #3f463d; font-size: 11px; font-weight: 400; }
+.ad-form-grid input:focus { border-color: #9aaa91; box-shadow: 0 0 0 3px #eaf0e8; }
+.ad-form-grid small { color: #999d93; font-size: 8px; font-weight: 400; }
+.ad-modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.ad-cancel { border: 1px solid #e3e6dd; border-radius: 8px; background: #fff; padding: 0 14px; color: #697065; font-size: 10px; cursor: pointer; }
+.ad-denied { display: grid; max-width: 500px; min-height: 300px; place-content: center; justify-items: center; gap: 10px; margin: auto; padding: 30px; color: #687c63; text-align: center; }
+.ad-denied h1 { margin: 4px 0; color: #283229; font: 650 22px Manrope, sans-serif; }
+.ad-denied p { max-width: 390px; margin: 0 0 10px; color: #82867c; font-size: 12px; line-height: 1.6; }
+.uv-dark .ad-secondary-button, .uv-dark .ad-refresh, .uv-dark .ad-role-filter, .uv-dark .ad-cancel { border-color: #344138; color: #d0d8cc; background: #202a23; }
+.uv-dark .ad-secondary-button:hover, .uv-dark .ad-refresh:hover { background: #29372c; }
+.uv-dark .ad-table-wrap { border-color: #2b3730; }
+.uv-dark .ad-table th { border-color: #2b3730; color: #a1aa9f; background: #202a23; }
+.uv-dark .ad-table td { border-color: #2a362e; color: #b9c2b6; }
+.uv-dark .ad-person strong { color: #e0e6dc; }
+.uv-dark .ad-person small { color: #929c91; }
+.uv-dark .ad-role-user { color: #c3d4b9; background: #263a2b; }
+.uv-dark .ad-role-admin { color: #e1c692; background: #403626; }
+.uv-dark .ad-table-footer { color: #9ca69a; }
+.uv-dark .ad-modal { border-color: #344138; background: #17211b; }
+.uv-dark .ad-modal h2 { color: #e2e8de; }
+.uv-dark .ad-modal-desc, .uv-dark .ad-form-grid label, .uv-dark .ad-form-grid small { color: #a1aa9f; }
+.uv-dark .ad-modal-close { color: #b5beb2; }
+.uv-dark .ad-form-grid input { border-color: #344138; color: #e0e6dc; background: #131b16; }
+.uv-dark .ad-form-grid input:focus { border-color: #82977b; box-shadow: 0 0 0 3px #27362a; }
+.uv-dark .ad-denied h1 { color: #e0e6dc; }
+.uv-dark .ad-denied p { color: #a0aa9f; }
+@media (max-width: 760px) { .ad-table-footer { flex-direction: column; } }
+@media (max-width: 520px) { .ad-actions { width: 100%; } .ad-actions > button { flex: 1; } .ad-directory { padding: 14px; } .ad-form-grid { grid-template-columns: 1fr; } .ad-form-grid .ad-full { grid-column: auto; } .ad-modal { padding: 17px; } .ad-table { min-width: 620px; } }

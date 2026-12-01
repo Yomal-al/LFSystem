@@ -1,11 +1,21 @@
 package com.example.demo.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
+import lombok.*;
 
+import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Date;
 import java.util.UUID;
 
 @Entity
+@Getter
+@Setter
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
 @Table(name = "item")
 public  class Item {
 
@@ -13,24 +23,36 @@ public  class Item {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @JsonIgnore
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id")
-    private User user;
+    @JoinColumn(name = "lost_user_id")
+    private User lostUser;
 
-    @Column
-    Date date;
-
-    @Column
-    private String itemName;
+    @JsonIgnore
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "found_user_id")
+    private User foundUser;
 
     @Column
     private String itemDescription;
 
     @Column
-    private Date itemLostDate;
+    private LocalDate itemLostDate;
 
     @Column
-    private Date itemFoundDate;
+    private LocalTime itemLostTime;
+
+    @Column
+    private LocalDate itemFoundDate;
+
+    @Column
+    private LocalTime itemFoundTime;
+
+    @Column
+    private LocalDate itemPublishedDate;
+
+    @Column
+    private LocalTime itemPublishTime;
 
     @Column
     @Enumerated(EnumType.STRING)

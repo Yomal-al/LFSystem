@@ -1,5 +1,6 @@
 package com.example.demo.Model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -21,8 +22,13 @@ public class User {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @OneToMany(mappedBy = "user")
-    private List<Item> items = new ArrayList<>();
+    @JsonIgnore
+    @OneToMany(mappedBy = "lostUser")
+    private List<Item> lostItems = new ArrayList<>();
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "foundUser")
+    private List<Item> foundItems = new ArrayList<>();
 
     @Column(name ="fname")
     private String firstname;

@@ -5,10 +5,13 @@ import com.example.demo.DTO.SignUpDTO;
 import com.example.demo.Model.User;
 import com.example.demo.Repository.UserRepository;
 import com.example.demo.config.PasswordConfig;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
@@ -76,6 +79,17 @@ public class UserService {
         return  userRepository.findAll();
 
     }
+
+    public User getUser(@RequestParam @Valid @Email String email){
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new BadCredentialsException("Invalid email"));
+
+
+        return user;
+    }
+
 
 
 }

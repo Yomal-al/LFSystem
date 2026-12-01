@@ -35,6 +35,8 @@ public class SecurityConfig {
                                  "/api/signup", "/api/signin" ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/registerAdmin").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST,
+                                "/add_lost_item","/add_found_item").hasAnyRole("USER")
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(
