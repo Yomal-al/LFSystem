@@ -21,7 +21,6 @@ import java.util.List;
 public class ItemController {
 
     private  final ItemService itemService;
-    private  final JWTService jwtService;
 
 
     @GetMapping("/lostitems")
