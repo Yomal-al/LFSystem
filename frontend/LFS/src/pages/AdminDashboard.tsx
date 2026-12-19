@@ -7,6 +7,8 @@ import {
 import api from "../../api.js";
 import "../assets/UserDashboard.css";
 import "../assets/AdminDashboard.css";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
 
 type Role = "ADMIN" | "USER";
 type Account = {
@@ -29,6 +31,14 @@ type AccountForm = {
 const emptyForm: AccountForm = {
   firstName: "", lastName: "", email: "", password: "", mobileNo: "", address: "",
 };
+
+const navigate = useNavigate();
+const { logout } = useAuth();
+
+function signOut() {
+  logout();
+  navigate("/login", { replace: true });
+}
 
 function tokenRole(): string {
   try {

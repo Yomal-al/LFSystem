@@ -1,26 +1,95 @@
-import { Navigate, Route, Routes } from "react-router-dom";
-import SignUp from "../src/pages/signup.tsx";
-import SignIn from "../src/pages/login.tsx";
-import {Home} from "../src/pages/home.tsx";
-import {Steps} from "../src/components/steps.tsx";
-import AuthenticationPage from "../src/pages/AuthenticationPage.tsx";
-import UserDashboard from "../src/pages/UserDashboard.tsx";
-import AdminDashboard from "../src/pages/AdminDashboard.tsx";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes, Link } from "react-router-dom";
 
+import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import {
+    GuestOnly,
+    RequireAuth,
+    RequireRole,
+} from "./auth/RouteGuards";
 
+const SignIn = lazy(() => import("./pages/login"));
+const SignUp = lazy(() => import("./pages/signup"));
+
+const UserDashboard = lazy(
+    () => import("./pages/UserDashboard")
+);
+
+const AdminDashboard = lazy(
+    () => import("./pages/AdminDashboard")
+);
+
+function HomeRedirect() {
+    const { user, loading } = useAuth();
+
+    if (loading) {
+        return <p role="status">Loading…</p>;
+    }
+
+    if (!user) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return (
+        <Navigate
+            to={user.role === "ADMIN" ? "/admin" : "/app"}
+            replace
+        />
+    );
+}
+
+function ForbiddenPage() {
+    return (
+        <main className="p-8">
+            <h1>403 — Access denied</h1>
+            <p>Your account does not have permission to open this page.</p>
+            <Link to="/">Return to dashboard</Link>
+        </main>
+    );
+}
+
+function NotFoundPage() {
+    return (
+        <main className="p-8">
+            <h1>404 — Page not found</h1>
+            <Link to="/">Return home</Link>
+        </main>
+    );
+}
 
 export default function App() {
-  return (
-      <Routes>
-        <Route path="/" element={<Navigate to="/signup" replace />} />
-          <Route element={<AuthenticationPage />}>
-              <Route index element={<Navigate to="/home" replace />} />
-              <Route path="/login" element={<SignIn />} />
-              <Route path="/signup" element={<SignUp />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/home" replace />} />
-        <Route path="/home" element={<AdminDashboard/>} />
-        <Route path="/home#how-it-works" element={<Steps/>} />
-      </Routes>
-  );
+    return (
+        <AuthProvider>
+            <Suspense fallback={<p role="status">Loading page…</p>}>
+                <Routes>
+                    {/* Entry point */}
+                    <Route path="/" element={<HomeRedirect />} />
+
+                    {/* Guest routes */}
+                    <Route element={<GuestOnly />}>
+                        <Route path="/login" element={<SignIn />} />
+                        <Route path="/signup" element={<SignUp />} />
+                    </Route>
+
+                    {/* Authenticated routes */}
+                    <Route element={<RequireAuth />}>
+                        <Route element={<RequireRole role="USER" />}>
+                            <Route path="/app" element={<UserDashboard />} />
+                        </Route>
+
+                        <Route element={<RequireRole role="ADMIN" />}>
+                            <Route path="/admin" element={<AdminDashboard />} />
+                        </Route>
+                    </Route>
+
+                    {/* Existing URL compatibility */}
+                    <Route path="/home" element={<HomeRedirect />} />
+
+                    {/* Error pages */}
+                    <Route path="/403" element={<ForbiddenPage />} />
+                    <Route path="*" element={<NotFoundPage />} />
+                </Routes>
+            </Suspense>
+        </AuthProvider>
+    );
 }

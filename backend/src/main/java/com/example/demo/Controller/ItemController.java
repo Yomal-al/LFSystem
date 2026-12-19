@@ -22,7 +22,6 @@ public class ItemController {
 
     private  final ItemService itemService;
 
-
     @GetMapping("/lostitems")
     public ResponseEntity<List<Item>> getLostItems() {
 
