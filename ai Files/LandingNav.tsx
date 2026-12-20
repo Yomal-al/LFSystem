@@ -3,11 +3,6 @@ import type { MouseEvent } from "react";
 import logo from "../assets/logo.svg";
 import "./LandingNav.css";
 
-interface LandingNavProps {
-  theme: "light" | "dark";
-  onToggleTheme: () => void;
-}
-
 const sectionLinks = [
   { label: "Home", href: "#lf-main" },
   { label: "How it works", href: "#how-it-works" },
@@ -20,7 +15,7 @@ function closeMenu(event: MouseEvent<HTMLAnchorElement>) {
   if (menu) menu.open = false;
 }
 
-export default function LandingNav({ theme, onToggleTheme }: LandingNavProps) {
+export default function LandingNav() {
   return (
     <header className="lf-topnav">
       <div className="lf-topnav-inner">
@@ -38,15 +33,7 @@ export default function LandingNav({ theme, onToggleTheme }: LandingNavProps) {
         </nav>
 
         <div className="lf-topnav-actions">
-          <button
-            className="lf-topnav-theme"
-            type="button"
-            onClick={onToggleTheme}
-            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-            title={`Switch to ${theme === "light" ? "dark" : "light"} theme`}
-          >
-            <span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span>
-          </button>
+          
           <Link className="lf-topnav-login" to="/login">
             Log in
           </Link>

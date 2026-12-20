@@ -59,16 +59,21 @@ function BrandMark() {
 }
 
 export default function LandingPage() {
-  const [theme, setTheme] = useState<"light" | "dark">(() => {
-    if (typeof window === "undefined") return "light";
+  const [isReducedMotion, setIsReducedMotion] = useState(() =>
+      typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [shouldRunScrollIntro] = useState(() => {
+    if (typeof window === "undefined") return false;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
     try {
-      return window.localStorage.getItem("lfs-landing-theme") === "dark" ? "dark" : "light";
+      return window.localStorage.getItem("lfs-how-scroll-completed") !== "true";
     } catch {
-      return "light";
+      return true;
     }
   });
+  const [scrollIntroComplete, setScrollIntroComplete] = useState(() => !shouldRunScrollIntro);
   const [activeStep, setActiveStep] = useState(0);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const isScrollIntroActive = shouldRunScrollIntro && !scrollIntroComplete && !isReducedMotion;
   const stepRunwayRef = useRef<HTMLDivElement>(null);
   const stepStageRef = useRef<HTMLDivElement>(null);
 
@@ -81,10 +86,7 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    if (isReducedMotion) {
-      setActiveStep(0);
-      return;
-    }
+    if (!isScrollIntroActive) return;
 
     const runway = stepRunwayRef.current;
     if (!runway) return;
@@ -99,6 +101,7 @@ export default function LandingPage() {
         const progress = Math.max(0, Math.min(1, -runway.getBoundingClientRect().top / travel));
         const nextStep = Math.min(steps.length - 1, Math.floor(progress * steps.length));
         setActiveStep((current) => current === nextStep ? current : nextStep);
+
       });
     };
 
@@ -110,33 +113,21 @@ export default function LandingPage() {
       window.removeEventListener("resize", updateStepFromScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [isReducedMotion]);
+  }, [isScrollIntroActive]);
 
-  function toggleTheme() {
-    const nextTheme = theme === "light" ? "dark" : "light";
-    setTheme(nextTheme);
-    try {
-      window.localStorage.setItem("lfs-landing-theme", nextTheme);
-    } catch {
-      // Keep the in-page theme toggle usable when storage is unavailable.
-    }
-  }
   return (
-      <div className="lf-landing" data-theme={theme}>
+      <div className="lf-landing">
         <a className="lf-skip-link" href="#lf-main">Skip to content</a>
 
 
 
-        <LandingNav theme={theme} onToggleTheme={toggleTheme} />
+        <LandingNav />
         <main id="lf-main">
           <section className="lf-hero" aria-labelledby="lf-hero-title">
             <div className="lf-hero-grid" aria-hidden="true" />
             <div className="lf-hero-inner">
               <div className="lf-hero-copy">
-                <p className="lf-eyebrow">
-                  <span className="lf-eyebrow-dot" aria-hidden="true" />
-                  Lost &amp; found, made a little easier
-                </p>
+
                 <h1 id="lf-hero-title">
                   Lost it?
                   <br />
@@ -195,12 +186,18 @@ export default function LandingPage() {
           </section>
 
           <section className="lf-how" id="how-it-works" aria-labelledby="lf-how-title">
+            <svg className="lf-how-wave-pattern" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <path className="lf-how-wave-fill-one" d="M0 145 C150 62 307 67 455 143 S758 227 900 145 S1192 68 1440 143 V365 C1288 297 1124 308 975 372 S653 442 497 372 S162 307 0 382Z" />
+              <path className="lf-how-wave-fill-two" d="M0 535 C161 455 313 465 470 534 S778 616 926 535 S1210 461 1440 530 V760 C1285 693 1128 706 974 765 S651 838 489 767 S161 704 0 774Z" />
+              <path className="lf-how-wave-line" d="M0 158 C150 75 307 80 455 156 S758 240 900 158 S1192 81 1440 156" />
+              <path className="lf-how-wave-line" d="M0 548 C161 468 313 478 470 547 S778 629 926 548 S1210 474 1440 543" />
+            </svg>
             <div className="lf-how-inner">
-              <div className="lf-step-runway" ref={stepRunwayRef}>
+              <div className={isScrollIntroActive ? "lf-step-runway lf-step-runway-intro" : "lf-step-runway lf-step-runway-manual"} ref={stepRunwayRef}>
                 <div className="lf-step-stage" ref={stepStageRef} role="region" aria-labelledby="lf-how-title">
                   <div className="lf-section-heading">
-                    <p className="lf-eyebrow"><span className="lf-eyebrow-dot" aria-hidden="true" />Simple from start to finish</p>
                     <h2 id="lf-how-title">Four steps to bring it home.</h2>
+                    <br/>
                   </div>
 
                   <div className="lf-step-status">
@@ -215,25 +212,38 @@ export default function LandingPage() {
                     </div>
                   </div>
 
-                  <ol className="lf-steps" aria-label="The four steps to return a lost item">
-                    {steps.map(({ number, icon: Icon, title, copy }, index) => (
-                        <li
-                            className={index === activeStep ? "lf-step lf-step-active" : "lf-step"}
-                            key={number}
-                            aria-hidden={!isReducedMotion && index !== activeStep}
-                            aria-current={!isReducedMotion && index === activeStep ? "step" : undefined}
-                        >
-                          <div className="lf-step-top">
-                            <span className="lf-step-icon"><Icon aria-hidden="true" size={24} strokeWidth={1.8} /></span>
-                            <span className="lf-step-number">{number}</span>
-                          </div>
-                          <h3>{title}</h3>
-                          <p>{copy}</p>
-                        </li>
-                    ))}
-                  </ol>
-
-                  <p className="lf-scroll-hint"><span aria-hidden="true">↓</span> Scroll to see the next step</p>
+                  <div className="lf-step-carousel">
+                    <svg className="lf-step-art" viewBox="0 0 1200 520" aria-hidden="true" focusable="false">
+                      <path className="lf-step-art-grid" d="M36 0v520M92 0v520M1148 0v520M1204 0v520M0 58h1200M0 462h1200" />
+                      <path className="lf-step-art-route" d="M-10 360c68-4 76-78 139-74s76 34 128 0 36-80 93-90" />
+                      <path className="lf-step-art-route lf-step-art-route-soft" d="M1210 140c-72 8-83 65-143 62s-66-40-120-15-41 68-93 82" />
+                      <circle className="lf-step-art-node" cx="129" cy="286" r="8" />
+                      <circle className="lf-step-art-node" cx="1021" cy="187" r="7" />
+                      <circle className="lf-step-art-node lf-step-art-node-gold" cx="1128" cy="201" r="8" />
+                      <path className="lf-step-art-pin" d="M105 92c0-11 9-20 20-20s20 9 20 20c0 16-20 38-20 38s-20-22-20-38Z" />
+                      <circle className="lf-step-art-pin-dot" cx="125" cy="92" r="5" />
+                    </svg>
+                    <ol className="lf-steps" aria-label="The four steps to return a lost item">
+                      {steps.map(({ number, icon: Icon, title, copy }, index) => (
+                          <li
+                              className={isScrollIntroActive && index !== activeStep ? "lf-step" : "lf-step lf-step-active"}
+                              key={number}
+                              aria-hidden={isScrollIntroActive && index !== activeStep}
+                              aria-current={isScrollIntroActive && index === activeStep ? "step" : undefined}
+                          >
+                            <div className="lf-step-top">
+                              <span className="lf-step-icon"><Icon aria-hidden="true" size={24} strokeWidth={1.8} /></span>
+                              <span className="lf-step-number">{number}</span>
+                            </div>
+                            <h3>{title}</h3>
+                            <p>{copy}</p>
+                          </li>
+                      ))}
+                    </ol>
+                  </div>
+                  {isScrollIntroActive && (
+                      <p className="lf-scroll-hint"><span aria-hidden="true">↓</span> Scroll to see the next step</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -258,35 +268,37 @@ export default function LandingPage() {
               />
             </svg>
           </div>
-          <section className="lf-community" id="community" aria-labelledby="lf-community-title">
-            <div className="lf-community-copy">
-              <h2 id="lf-community-title">Good people help things find their way back.</h2>
-              <p>
-                LFS brings the person who lost an item and the person who found it
-                into one simple place. Once it’s safely returned, an optional gift
-                lets the owner say thanks.
-              </p>
-
-            </div>
-            <div className="lf-community-points">
-              <div className="lf-hero-visual">
-                <img
-                    className="lf-handoff-art"
-                    src={handOff}
-                    alt="Two neighbours meeting as a found item is returned"
-                />
+          <div className="lf-community-band">
+            <section className="lf-community" id="community" aria-labelledby="lf-community-title">
+              <div className="lf-community-copy">
+                <h2 id="lf-community-title">Good people help things find their way back.</h2>
+                <p>
+                  LFS brings the person who lost an item and the person who found it
+                  into one simple place. Once it’s safely returned, an optional gift
+                  lets the owner say thanks.
+                </p>
 
               </div>
-              <Link className="lf-community-link" to="/signup">
-                Join your community <ArrowRight aria-hidden="true" size={16} />
-              </Link>
+              <div className="lf-community-points">
+                <div className="lf-hero-visual">
+                  <img
+                      className="lf-handoff-art"
+                      src={handOff}
+                      alt="Two neighbours meeting as a found item is returned"
+                  />
 
-            </div>
-          </section>
+                </div>
+                <Link className="lf-community-link" to="/signup">
+                  Join your community <ArrowRight aria-hidden="true" size={16} />
+                </Link>
+
+              </div>
+            </section>
+          </div>
 
           <section className="lf-final-cta" aria-labelledby="lf-final-title">
             <div>
-              <p className="lf-eyebrow">A little help goes a long way</p>
+              <br/>
               <h2 id="lf-final-title">Ready to help your community?</h2>
               <p>Create an account to post a missing item or check reports from your neighbors.</p>
             </div>
@@ -296,10 +308,9 @@ export default function LandingPage() {
           </section>
           <section className="lf-faq" id="faq" aria-labelledby="lf-faq-title">
             <div className="lf-faq-inner">
-              <p className="lf-eyebrow"><span className="lf-eyebrow-dot" aria-hidden="true" />Helpful answers</p>
               <h2 id="lf-faq-title">A few things you may be wondering.</h2>
-              <p className="lf-faq-intro">Clear answers to help you get started with LFS.</p>
 
+              <br/>
               <div className="lf-faq-list">
                 <details>
                   <summary>How do I report an item I have lost?</summary>

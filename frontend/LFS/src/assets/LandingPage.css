@@ -2478,3 +2478,183 @@
     display: none;
   }
 }
+
+/* Independent full-width background band behind the community section. */
+.lf-community-band {
+  --lf-community-band-bg: #16483C;
+  width: 100%;
+  padding-bottom: 82px;
+  background: var(--lf-community-band-bg);
+}
+
+.lf-landing[data-theme="dark"] .lf-community-band {
+  --lf-community-band-bg: #101512;
+}
+
+.lf-community {
+  margin: 0 auto;
+  background: transparent;
+}
+/* Remove the gap below the wave. */
+.lf-wave-divider {
+  margin-bottom: 0;
+}
+/* Soft wave shapes behind the how-it-works section. */
+.lf-how {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.lf-how-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.lf-how-wave-pattern {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.lf-how-wave-fill-one {
+  fill: #fffefa;
+  opacity: 0.24;
+}
+
+.lf-how-wave-fill-two {
+  fill: #a4c1aa;
+  opacity: 0.14;
+}
+
+.lf-how-wave-line {
+  fill: none;
+  stroke: #b99c68;
+  stroke-width: 2;
+  opacity: 0.3;
+}
+
+/* Static steps after the one-time scroll intro. */
+.lf-step-runway-manual {
+  height: auto;
+}
+
+.lf-step-runway-manual .lf-step-stage {
+  position: relative;
+  top: auto;
+  display: block;
+  height: auto;
+  padding: 78px 0 58px;
+}
+
+.lf-step-runway-manual .lf-step-status,
+.lf-step-runway-manual .lf-scroll-hint {
+  display: none;
+}
+
+.lf-step-runway-manual .lf-steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  height: auto;
+  gap: 16px;
+  overflow: visible;
+}
+
+.lf-step-runway-manual .lf-step {
+  position: relative;
+  inset: auto;
+  min-height: 230px;
+  width: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: none;
+  pointer-events: auto;
+}
+
+
+
+.lf-step-carousel {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+}
+
+.lf-step-carousel .lf-step-art {
+  position: absolute;
+  z-index: 0;
+  top: -52px;
+  right: -3%;
+  width: 106%;
+  height: calc(100% + 104px);
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+.lf-step-carousel .lf-steps {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 720px) {
+  .lf-step-runway-manual .lf-step-stage {
+    padding: 50px 0 38px;
+  }
+
+  .lf-step-runway-manual .lf-steps {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .lf-step-runway-manual .lf-step {
+    min-height: 200px;
+  }
+}
+.lf-step-art-grid {
+  fill: none;
+  stroke: #4d8b70;
+  stroke-width: 1;
+  opacity: 0.24;
+}
+
+.lf-step-art-route {
+  fill: none;
+  stroke: #4d8b70;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 10;
+  opacity: 0.58;
+}
+
+.lf-step-art-route-soft {
+  stroke: #b89658;
+  stroke-width: 2;
+  stroke-dasharray: 4 9;
+  opacity: 0.42;
+}
+
+.lf-step-art-node {
+  fill: #eaf2e9;
+  stroke: #4d8b70;
+  stroke-width: 3;
+}
+
+.lf-step-art-node-gold {
+  fill: #ead6a5;
+  stroke: #b89658;
+}
+
+.lf-step-art-pin {
+  fill: #eaf2e9;
+  stroke: #4d8b70;
+  stroke-width: 2.5;
+}
+
+.lf-step-art-pin-dot {
+  fill: #b89658;
+}
