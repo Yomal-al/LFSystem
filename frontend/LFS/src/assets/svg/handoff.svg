@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520" role="img" aria-labelledby="thankYouTitle thankYouDesc" xmlns:c2pa="http://c2pa.org/manifest">
+  <title id="thankYouTitle">A thank-you gift after a lost item is returned</title>
+  <desc id="thankYouDesc">One person offers a small coin to a smiling finder holding a returned key with a tag.</desc>
+  <style>
+    .breathe { animation: breathe 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+    .breathe.b2 { animation-delay: -2.3s; }
+    .coin { animation: coin 3.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .key { animation: swing 4.2s ease-in-out infinite; transform-origin: 583px 378px; }
+    .spark { animation: twinkle 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .spark.s2 { animation-delay: -1s; } .spark.s3 { animation-delay: -2s; }
+    .heart { animation: rise 4.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .heart.h2 { animation-delay: -2.2s; }
+    @keyframes breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.01); } }
+    @keyframes coin { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-3px) rotate(4deg); } }
+    @keyframes swing { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes twinkle { 0%,100% { opacity: .4; transform: scale(.75); } 50% { opacity: 1; transform: scale(1.1); } }
+    @keyframes rise { 0%,100% { transform: translateY(0) scale(1); opacity: .85; } 50% { transform: translateY(-7px) scale(1.08); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .breathe, .coin, .key, .spark, .heart { animation: none; } }
+  </style>
+
+  <!-- soft backdrop -->
+  <circle cx="340" cy="300" r="214" fill="#fbeadd"/>
+  <circle cx="340" cy="300" r="150" fill="#f8dccb"/>
+
+  <g transform="translate(175 0) scale(1 1)"><g class="breathe ">
+    <g transform="translate(0 22)">
+      <path d="M-80 150C-98 76 -52 34 2 34C58 34 94 78 82 150L88 244Q4 260 -90 244Z" fill="#343a3d" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    </g>
+    <path d="M-124 478C-120 402 -102 338 -56 306Q2 284 60 306C104 338 122 402 126 478Z" fill="#e98f78" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-100 364Q-110 420 -108 470" fill="none" stroke="#c8705b" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-27 222H27V292Q0 308 -27 292Z" fill="#e0a285" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-46 312Q2 350 50 312Q2 296 -46 312Z" fill="#e0a285"/>
+    <path d="M-46 314Q2 354 50 314" fill="none" stroke="#343a3d" stroke-width="19" stroke-linecap="round"/>
+    <path d="M-46 314Q2 354 50 314" fill="none" stroke="#fff4e9" stroke-width="11" stroke-linecap="round"/>
+    <g transform="translate(0 22)">
+      <circle cx="-62" cy="162" r="13" fill="#f2bba0" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="76" cy="162" r="13" fill="#f2bba0" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 150C-62 100 -32 70 6 70S74 100 74 150V176C74 214 44 238 6 238S-62 214 -62 176Z" fill="#f2bba0" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-66 150C-82 88 -48 54 4 52C50 50 82 84 70 142C56 122 42 106 30 98C8 116 -34 124 -66 150Z" fill="#343a3d" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <ellipse cx="-8" cy="162" rx="4.6" ry="6" fill="#343a3d"/><circle cx="-9.5" cy="159.5" r="1.8" fill="#fff"/>
+      <ellipse cx="38" cy="162" rx="4.6" ry="6" fill="#343a3d"/><circle cx="36.5" cy="159.5" r="1.8" fill="#fff"/>
+      <path d="M-16 148Q-8 143 0 147M30 147Q38 143 46 148" fill="none" stroke="#343a3d" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M-30 183q7-6 15 0m54 0q7-6 15 0" fill="none" stroke="#e89589" stroke-width="8" stroke-linecap="round"/>
+      <path d="M22 172c-3 9-4 15 0 19" fill="none" stroke="#873f3e" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M6 208Q24 226 44 208" fill="none" stroke="#873f3e" stroke-width="4.4" stroke-linecap="round"/>
+    </g></g></g>
+  <g transform="translate(485 0) scale(-1 1)"><g class="breathe b2">
+    <g transform="translate(0 22)">
+    </g>
+    <path d="M-124 478C-120 402 -102 338 -56 306Q2 284 60 306C104 338 122 402 126 478Z" fill="#668b89" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-100 364Q-110 420 -108 470" fill="none" stroke="#4e6e6c" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M-27 222H27V292Q0 308 -27 292Z" fill="#d3936f" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M-46 312Q2 350 50 312Q2 296 -46 312Z" fill="#d3936f"/>
+    <path d="M-46 314Q2 354 50 314" fill="none" stroke="#343a3d" stroke-width="19" stroke-linecap="round"/>
+    <path d="M-46 314Q2 354 50 314" fill="none" stroke="#8fb3ad" stroke-width="11" stroke-linecap="round"/>
+    <g transform="translate(0 22)">
+      <circle cx="-62" cy="162" r="13" fill="#e8ad8a" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="76" cy="162" r="13" fill="#e8ad8a" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-62 150C-62 100 -32 70 6 70S74 100 74 150V176C74 214 44 238 6 238S-62 214 -62 176Z" fill="#e8ad8a" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-66 146C-80 86 -42 52 6 52C54 52 84 84 72 142C62 112 46 98 26 94C2 108 -38 112 -66 146Z" fill="#343a3d" stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+      <path d="M-54 112C-44 100 -30 94 -18 92" fill="none" stroke="#5a636a" stroke-width="3" stroke-linecap="round"/>
+      <ellipse cx="-8" cy="162" rx="4.6" ry="6" fill="#343a3d"/><circle cx="-9.5" cy="159.5" r="1.8" fill="#fff"/>
+      <ellipse cx="38" cy="162" rx="4.6" ry="6" fill="#343a3d"/><circle cx="36.5" cy="159.5" r="1.8" fill="#fff"/>
+      <path d="M-16 148Q-8 143 0 147M30 147Q38 143 46 148" fill="none" stroke="#343a3d" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M-30 183q7-6 15 0m54 0q7-6 15 0" fill="none" stroke="#e89589" stroke-width="8" stroke-linecap="round"/>
+      <path d="M22 172c-3 9-4 15 0 19" fill="none" stroke="#873f3e" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M6 208Q24 226 44 208" fill="none" stroke="#873f3e" stroke-width="4.4" stroke-linecap="round"/>
+    </g></g></g>
+
+  <g stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- finder's far arm, holding the key at chest height -->
+    <path d="M565 324 L597 394 L583 360" fill="none" stroke="#343a3d" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M565 324 L597 394 L583 360" fill="none" stroke="#668b89" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M592.1 382.2L586.8 369.2" fill="none" stroke="#343a3d" stroke-width="40" stroke-linecap="butt"/><path d="M592.1 382.2L586.8 369.2" fill="none" stroke="#8fb3ad" stroke-width="31" stroke-linecap="butt"/>
+    <!-- finder's open, receiving hand -->
+    <path d="M405 322 L371 400 L349 360" fill="none" stroke="#343a3d" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M405 322 L371 400 L349 360" fill="none" stroke="#668b89" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M360.6 381.0L353.8 368.8" fill="none" stroke="#343a3d" stroke-width="40" stroke-linecap="butt"/><path d="M360.6 381.0L353.8 368.8" fill="none" stroke="#8fb3ad" stroke-width="31" stroke-linecap="butt"/>
+    <path d="M326 366Q326 352 342 352H376Q388 352 388 362Q388 372 376 372H342Q326 376 326 366Z" fill="#e8ad8a" transform="rotate(-8 357 362)"/>
+    <path d="M338 349q4-10 12-10" fill="none" stroke="#d3936f" stroke-width="3"/>
+    <!-- giver's arm -->
+    <path d="M255 322 L295 398 L327 336" fill="none" stroke="#343a3d" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M255 322 L295 398 L327 336" fill="none" stroke="#e98f78" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/><path d="M316.0 357.3L322.4 344.9" fill="none" stroke="#343a3d" stroke-width="40" stroke-linecap="butt"/><path d="M316.0 357.3L322.4 344.9" fill="none" stroke="#fff4e9" stroke-width="31" stroke-linecap="butt"/>
+  </g>
+
+  <!-- coin -->
+  <g class="coin"><g stroke="#343a3d" stroke-width="3.5">
+    <circle cx="350" cy="340" r="19" fill="#e5b75e"/>
+    <circle cx="350" cy="340" r="12" fill="none" stroke="#bd8e3f" stroke-width="2.4"/>
+    <path d="M341 333Q345 328 351 327" fill="none" stroke="#fff4e9" stroke-width="2.6" stroke-linecap="round"/>
+  </g></g>
+  <!-- giver's pinching hand -->
+  <g stroke="#343a3d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="327" cy="336" r="14" fill="#f2bba0"/>
+    <path d="M334 326Q344 322 346 332Q340 338 332 336" fill="#f2bba0" stroke-width="3.5"/>
+  </g>
+
+  <!-- key and tag in the finder's fist -->
+  <g class="key" stroke="#343a3d" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(583 380)">
+      <path d="M0 10Q-8 30 -22 44" fill="none" stroke="#343a3d" stroke-width="12"/><path d="M0 10Q-8 30 -22 44" fill="none" stroke="#e5b75e" stroke-width="6"/>
+      <path d="M-18 38l-8-3m10 11l-8-3" fill="none" stroke="#343a3d" stroke-width="9"/><path d="M-18 38l-8-3m10 11l-8-3" fill="none" stroke="#e5b75e" stroke-width="3.5"/>
+      <g transform="rotate(8)">
+        <rect x="-4" y="22" width="34" height="52" rx="13" fill="#f3b46f"/>
+        <circle cx="13" cy="34" r="4" fill="#fff4e9" stroke-width="2.5"/>
+        <path d="M6 50h14M6 58h10" fill="none" stroke="#b86f30" stroke-width="3"/>
+      </g>
+      <circle cx="0" cy="6" r="10" fill="none" stroke="#343a3d" stroke-width="9"/><circle cx="0" cy="6" r="10" fill="none" stroke="#e5b75e" stroke-width="4"/>
+    </g>
+    <circle cx="583" cy="366" r="13" fill="#e8ad8a"/>
+  </g>
+
+  <!-- thank-you sparkles & hearts -->
+  <g class="heart "><path transform="translate(326 246) scale(1.35)" d="M0 8C-14 -2 -12 -14 -5 -14C-2 -14 0 -11 0 -9C0 -11 2 -14 5 -14C12 -14 14 -2 0 8Z" fill="#e98f78" stroke="#343a3d" stroke-width="2.22" stroke-linejoin="round"/></g>
+  <g class="heart h2"><path transform="translate(372 206) scale(0.95)" d="M0 8C-14 -2 -12 -14 -5 -14C-2 -14 0 -11 0 -9C0 -11 2 -14 5 -14C12 -14 14 -2 0 8Z" fill="#e98f78" stroke="#343a3d" stroke-width="3.16" stroke-linejoin="round"/></g>
+  <path class="spark " d="M300 205V223M291 214H309" fill="none" stroke="#d8ad61" stroke-width="3.2" stroke-linecap="round"/><path class="spark s2" d="M402 245V259M395 252H409" fill="none" stroke="#d8ad61" stroke-width="3.2" stroke-linecap="round"/><path class="spark s3" d="M606 196V212M598 204H614" fill="none" stroke="#d8ad61" stroke-width="3.2" stroke-linecap="round"/><path class="spark s2" d="M88 201V215M81 208H95" fill="none" stroke="#d8ad61" stroke-width="3.2" stroke-linecap="round"/>
+  <metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpkYWU1YmM0YS0yYzExLTQ0ODQtYjk0NC1hMWM1ZTg5ODI1ZWEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaIbSoOMapnfPGz7qGJbrXmIAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiMThmY2U5ZS1iYzM0LTQ1NzQtYjMxOC01ZDJlOGM5ZGUwN2FscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoSPz88R3C3TcX22gipDQ0twAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggJtdZJ0jEBDIW/47/3fWgr1MkXhK30n8PH69GccrA9i6kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaODSebbP1/xfzsTEZrjHkokAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIIY4tJuTC7W0hVsphtfTWxH5yyJbsMjxto8vc+DI8kJCZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GStAZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmRhZTViYzRhLTJjMTEtNDQ4NC1iOTQ0LWExYzVlODk4MjVlYS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjllYWRmNjU1LWRmNGEtNDczOC1iOGVkLTliNjFiM2FjMDFlMXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAm11knSMQEMhb/jv/d9aCvUyReErfSfw8fr0ZxysD2LqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggWTlRggxa1obmrE5bDGQwtuKOQxA75EmPhEI35kd57bGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg3Tu/xT78JH3ez8X8+HbV2xNLHqCqqhGeXyx+0s8nCdB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQK34dyjT29r7c+c9chqMjWmsZ7Ow5KxzXjjUNDcn0mCJQyIoiT7ixjRxQ7sdkIwREzl4AP6i7PyfxlDBpgelDHk=</c2pa:manifest></metadata></svg>

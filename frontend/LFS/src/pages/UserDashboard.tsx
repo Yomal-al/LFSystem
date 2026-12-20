@@ -4,6 +4,8 @@ import {
   HeartHandshake, ImagePlus, LogOut, MapPin, Menu, Moon, PackageSearch,
   Plus, Search, ShieldCheck, Sparkles, Sun, Upload, X,
 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
 
 // @ts-ignore
 import api from "../../api.js";
@@ -33,6 +35,13 @@ const emptyForm: ReportForm = {
   itemLostDate: "",
   image: null,
 };
+const navigate = useNavigate();
+const { logout } = useAuth();
+
+function signOut() {
+  logout();
+  navigate("/login", { replace: true });
+}
 
 function getTokenEmail(): string {
   try {

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 340" role="img" aria-labelledby="handoffTitle">
+<title id="handoffTitle">A finder returns a small item to its owner</title>
+<style>.float{animation:float 4s ease-in-out infinite;transform-origin:center;transform-box:fill-box}@keyframes float{50%{transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.float{animation:none}}</style>
+<g stroke="#08241f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M36 309H528" fill="none" opacity=".5"/>
+<path d="M68 286Q46 230 76 172Q103 97 197 71Q299 38 409 92Q506 142 497 271L469 306H91Z" fill="#f2efe6" stroke="none"/>
+<g fill="none" stroke="#aeb8a6" stroke-width="1.5" opacity=".7"><path d="M72 139l22-25 32 4M443 100l22 17 28-5M454 270l25-12 26 5"/><path d="M88 183l12-15m352-23 14 14"/></g>
+<path d="M91 305l13-95q8-30 47-42l38-2q36 10 48 44l-5 95Z" fill="#287764"/>
+<path d="M135 176l19 31 20-27 17-13-22-17-24 4Z" fill="#d9a88f"/>
+<path d="M125 119q-1-35 32-42 34-6 48 28l-2 38-14 18-24 8-26-15Z" fill="#e6b79b"/>
+<path d="M123 128q-17-23 1-46 16-23 42-20 36 1 43 32l-7 18-13-6-9-17q-24 20-50 19l1 25Z" fill="#3b483f"/>
+<path d="M132 123q-13-8-14 4 1 15 15 17M174 120l7 1m8 12 6 3-7 3m-17 9q8 5 15 1" fill="none"/>
+<path d="M127 174l23 36-19 18-18-46m61 0-18 27 18 19 24-52" fill="#6b9b86"/>
+<path d="M109 216l-5 87m72-76 8 77m-48-60h25m-24 7h23" fill="none"/>
+<path d="M195 186q18-1 31 20l27 27 31-17 12 21-38 30q-13 9-27-1l-42-36" fill="#287764"/>
+<path d="M277 220l13-13 20-8 15 4 3 5-15 2-10 12-10 12Z" fill="#e6b79b"/>
+<path d="M361 305l-8-84q1-36 36-50l37-4q44 12 55 52l15 86Z" fill="#ae966e"/>
+<path d="M385 171l16 28 25-29-10-25-26 2Z" fill="#b98269"/>
+<path d="M374 110q5-31 36-32 35 1 40 34l-8 38-17 18-24-2-22-20Z" fill="#c99377"/>
+<path d="M374 122q-10-25 7-41 16-19 42-14 31 4 34 34l-9 22-11 6-4-23q-27 4-39-16l-13 28Z" fill="#414c41"/>
+<path d="M438 125q13-10 14 2-1 13-13 16m-49-22 7-1m-10 13-6 5 8 2m1 10q9 5 16 0" fill="none"/>
+<path d="M378 178l22 28 26-34 17 8-31 47-13-18-12 18-24-40" fill="#c4ad85"/>
+<path d="M454 211l12 93m-53-78 4 78m21-58h22" fill="none"/>
+<path d="M370 186q-16 4-27 23l-18 20-21-7-8 20 34 17q11 4 22-6l25-25" fill="#ae966e"/>
+<path d="M308 223l-13-8-13 1-9 6 3 5 13-2 10 12Z" fill="#c99377"/>
+<g class="float"><rect x="274" y="192" width="28" height="19" rx="4" fill="#b99c68" transform="rotate(-12 288 201)"/><circle cx="281" cy="200" r="2" fill="#08241f" stroke="none"/><path d="M299 193l8-7q5-4 8 1t-3 8l-10 5" fill="none" stroke="#287764"/></g>
+</g></svg>

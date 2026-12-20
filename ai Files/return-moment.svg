@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 360" role="img" aria-labelledby="returnMomentTitle returnMomentDesc">
+  <title id="returnMomentTitle">A finder returns a lost item</title>
+  <desc id="returnMomentDesc">Two people meet as one hands a found item back to its owner.</desc>
+  <style>
+    .people { animation: settle 6s ease-in-out infinite; transform-origin: 50% 100%; transform-box: fill-box; }
+    .tag { animation: sway 4.8s ease-in-out infinite; transform-origin: 50% 10%; transform-box: fill-box; }
+    .glint { animation: glimmer 3.6s ease-in-out infinite; }
+    @keyframes settle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+    @keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+    @keyframes glimmer { 0%, 100% { opacity: .35; } 50% { opacity: .8; } }
+    @media (prefers-reduced-motion: reduce) { .people, .tag, .glint { animation: none; } }
+  </style>
+  <g stroke="#263d38" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M68 321H492" fill="none" opacity=".48" />
+    <path d="M115 320q28-8 57 0m213 0q27-8 56 0" fill="none" stroke="#c8bda8" stroke-width="7" opacity=".55" />
+    <path d="M178 62q50-30 104-3 45 21 57 67-49-17-99-3-43 11-91 0 0-36 29-61Z" fill="#f0ede4" stroke="none" />
+    <g class="people">
+      <!-- Finder -->
+      <path d="M108 311l3-48q2-23 21-32l22-6 24 8q18 9 20 31l2 47-24 2-5-48-5 48h-26l-2-48-7 48Z" fill="#8d9690" />
+      <path d="M121 310l-2 12 20 1 5-12m23-1 4 13 21-1-3-13" fill="#36413d" />
+      <path d="M119 180q3-25 28-32 28-7 45 10 12 12 12 28l-4 40q-17 16-42 16-26 0-43-14Z" fill="#597d6c" />
+      <path d="M141 149l-2 15 12 13 12-13-2-16" fill="#c9967d" />
+      <path d="M124 125q-2-30 21-41 24-12 43 6 14 13 9 38l-7 21q-8 13-25 16-20 0-31-14Z" fill="#d9a68c" />
+      <path d="M121 128q-10-22 2-41 12-20 35-21 24 0 38 18 8 12 4 29l-8-1-7-18q-18 14-45 13l-4 30-9-2Z" fill="#39443f" />
+      <path d="M132 129q-9-6-10 3 0 10 11 12m42-15 5 1m7 10-6 3m-18 8q7 4 14 0" fill="none" stroke-width="2" />
+      <path d="M121 187q-18 9-23 30l-8 26q-2 7 5 10l10 2q7 0 10-8l13-30m46-28q14 6 22 19l17 20q5 6 11 1l7-7q4-6-2-12l-22-29" fill="#597d6c" />
+      <path d="M93 250q-7 1-10-5l-3-9q0-5 4-6l8 4 9 1m131-4q8-1 11-7l5-7q4-4 7 0l-2 11-9 10q-6 5-13 3" fill="#d9a68c" />
+      <path d="M96 240l10 4m128-18 8 7" fill="none" stroke="#263d38" stroke-width="1.7" />
+      <path d="M106 205l-9 31m101-48 18 24" fill="none" stroke="#a7bbad" stroke-width="2" opacity=".8" />
+
+      <!-- Owner -->
+      <path d="M351 311l4-49q2-22 20-31l23-7 23 8q18 10 19 31l2 48-24 2-5-49-5 49h-26l-2-49-7 49Z" fill="#8d9690" />
+      <path d="M362 310l-2 13 21 0 4-13m23-1 4 14 21-1-3-13" fill="#36413d" />
+      <path d="M361 181q4-27 30-34 27-6 44 11 12 12 11 28l-4 40q-17 16-42 16-26 0-43-14Z" fill="#a45c5d" />
+      <path d="M382 149l-2 16 12 12 13-13-2-16" fill="#c9967d" />
+      <path d="M366 126q-2-30 21-42 23-12 43 6 13 13 9 38l-7 21q-9 13-25 16-20 0-31-14Z" fill="#e0ae93" />
+      <path d="M363 129q-9-21 2-40 12-20 35-22 24 0 37 18 9 12 5 29l-9-1-7-18q-18 14-44 13l-5 30-9-2Z" fill="#414744" />
+      <path d="M374 130q-9-6-10 3 0 10 11 12m41-15 5 1m7 10-6 3m-18 8q7 4 14 0" fill="none" stroke-width="2" />
+      <path d="M363 188q-14 6-22 19l-17 20q-5 6-11 1l-7-7q-4-6 2-12l22-29m83 8q18 9 23 30l8 26q2 7-5 10l-10 2q-7 0-10-8l-13-30" fill="#a45c5d" />
+      <path d="M312 227q-8-1-11-7l-5-7q-4-4-7 0l2 11 9 10q6 5 13 3m144 3q7 1 10-5l3-9q0-5-4-6l-8 4-9 1" fill="#e0ae93" />
+      <path d="M308 221l-8 7m158 4-10 4" fill="none" stroke="#263d38" stroke-width="1.7" />
+      <path d="M364 193l-17 24m96-11 9 31" fill="none" stroke="#c58b89" stroke-width="2" opacity=".85" />
+    </g>
+
+    <!-- Small returned item and tag -->
+    <g class="tag">
+      <path d="M278 210q-9-14-1-24t19 1" fill="none" stroke="#b69a68" stroke-width="4" />
+      <path d="M268 208l18-6 15 8-2 20-18 8-15-9Z" fill="#f1eee6" />
+      <path d="M269 211l16-5 12 6-1 16-15 7-12-8Z" fill="#f1eee6" stroke="#a45c5d" stroke-width="1.5" />
+      <circle cx="284" cy="211" r="2.4" fill="#b69a68" />
+      <path d="M275 220l12-4m-10 10 8-3" fill="none" stroke="#597d6c" stroke-width="1.7" />
+    </g>
+    <g class="glint" fill="none" stroke="#b69a68" stroke-width="2">
+      <path d="M251 189v9m-4-4h9m52 17v8m-4-4h9" />
+    </g>
+  </g>
+</svg>

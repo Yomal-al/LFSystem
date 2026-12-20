@@ -3,34 +3,53 @@
 import {Link, useNavigate} from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
 import {useState} from "react";
-
 // @ts-ignore
 import api from "../../api.js";
-
+import { useAuth } from "../auth/AuthProvider";
 export default function SignIn() {
 
 
         const navigate = useNavigate();
         const [error, setError] = useState("");
+        const { refreshSession } = useAuth();
 
-        async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-            event.preventDefault();
-            setError("");
+    async function handleSubmit(
+        event: React.FormEvent<HTMLFormElement>
+    ) {
+        event.preventDefault();
+        setError("");
 
-            const formData = new FormData(event.currentTarget);
+        const formData = new FormData(event.currentTarget);
 
-            try {
-                const response = await api.post("/signin", {
-                    email: formData.get("email"),
-                    password: formData.get("password"),
-                });
+        try {
+            const response = await api.post("/api/signin", {
+                email: formData.get("email"),
+                password: formData.get("password"),
+            });
 
-                localStorage.setItem("token", response.data.token);
-                navigate("/");
-            } catch {
-                setError("Sign-in failed. Check your email and password.");
+            const token = response.data.token;
+
+            if (typeof token !== "string" || !token) {
+                throw new Error("Invalid login response");
             }
+
+            localStorage.setItem("token", token);
+
+            const user = await refreshSession();
+
+            if (!user) {
+                throw new Error("Session verification failed");
+            }
+
+            navigate(
+                user.role === "ADMIN" ? "/admin" : "/app",
+                { replace: true }
+            );
+        } catch {
+            localStorage.removeItem("token");
+            setError("Unable to sign in. Check your credentials or connection.");
         }
+    }
 
     return (
         <>
