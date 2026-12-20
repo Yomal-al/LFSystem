@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";import { Link ,useNavigate} from "react-router-dom";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
-// @ts-ignore
+// @ts-ignore — uses the existing frontend Axios client
 import api from "../../api.js";
 
 export default function SignUp() {
-
     const navigate = useNavigate();
     const [error, setError] = useState("");
 
-    async function handleSignUp(event:  FormEvent<HTMLFormElement>) {
+    async function handleSignUp(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setError("");
 
@@ -26,96 +26,109 @@ export default function SignUp() {
                 address: formData.get("address"),
             };
 
-            await api.post("/signup",signupData);
-
+            await api.post("/signup", signupData);
             navigate("/login");
-
         } catch {
-            setError("Sign-in failed. Check your email and password.");
+            setError("Unable to create your account. Check your details or connection.");
         }
-
     }
 
-
-
     return (
-        <>
-            <div>
-                <h1 className="whitespace-nowrap text-3xl font-medium tracking-[-0.04em] sm:text-4xl lg:text-[42px] lg:leading-[1.05] xl:text-[50px]">
+        <section className="mx-auto w-full min-w-0 max-w-xl">
+            <header>
+                <h1 className="text-3xl font-medium leading-tight tracking-[-0.04em] sm:text-4xl lg:text-[42px] lg:leading-[1.05] xl:text-[50px]">
                     Create an account
                 </h1>
-                <p className="mt-3 whitespace-nowrap text-lg leading-snug text-black/60 dark:text-white/55 sm:text-xl lg:text-2xl xl:text-3xl">
+                <p className="mt-2 text-base leading-snug text-black/60 dark:text-white/55 sm:mt-3 sm:text-xl lg:text-2xl xl:text-3xl">
                     Never Lost Anything, Again
                 </p>
-            </div>
+            </header>
 
+            <form className="mt-6 space-y-4 sm:mt-8 sm:space-y-5" onSubmit={handleSignUp}>
+                <FieldBox
+                    id="email"
+                    label="Email"
+                    placeholder="example@domain.com"
+                    type="email"
+                    autoComplete="email"
+                />
+                <FieldBox
+                    id="password"
+                    label="Password"
+                    placeholder="Create a password"
+                    type="password"
+                    autoComplete="new-password"
+                />
 
+                <FieldBox
+                    id="mobileNo"
+                    label="Mobile number"
+                    placeholder="Mobile number"
+                    type="tel"
+                    autoComplete="tel"
+                />
 
-
-
-            <form className="space-y-5" onSubmit={handleSignUp}>
-
-                <div className= "lg:py-3"></div>
-
-                <FieldBox id="email" label="Email" placeholder="example@domain.com" type="email" />
-                <div className="mt-1 grid gap-5 sm:grid-cols-2">
-                <FieldBox id="password" label="Password" placeholder="Enter a password" type="password" />
-                <FieldBox id="password" label="Password" placeholder="Enter a password" type="password" />
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+                    <FieldBox
+                        id="firstName"
+                        label="First name"
+                        placeholder="First name"
+                        autoComplete="given-name"
+                    />
+                    <FieldBox
+                        id="lastName"
+                        label="Last name"
+                        placeholder="Last name"
+                        autoComplete="family-name"
+                    />
                 </div>
 
+                <FieldBox
+                    id="address"
+                    label="Address"
+                    placeholder="Address"
+                    autoComplete="street-address"
+                />
 
-                <FieldBox id="mobileNo" label="Mobile Number" placeholder="Mobile number" />
-                <div className="grid gap-5 sm:grid-cols-2">
-                    <FieldBox id="firstName" label="First Name" placeholder="First name" />
-                    <FieldBox id="lastName" label="Last Name" placeholder="Last name" />
-                </div>
-                <FieldBox id="address" label="Address" placeholder="Address" />
-                <div className="flex min-h-[54px] items-center rounded-lg border border-dashed border-black/25 px-3 text-xs text-black/50 dark:border-white/20 dark:text-white/50" aria-label="Cloudflare Turnstile placeholder">
+                <div className="flex min-h-12 items-center rounded-lg border border-dashed border-black/25 px-3 py-3 text-xs leading-relaxed text-black/50 dark:border-white/20 dark:text-white/50" aria-label="Cloudflare Turnstile placeholder">
                     Cloudflare bot verification will appear here
                 </div>
 
+                {error && <p className="text-sm leading-relaxed text-red-600" role="alert">{error}</p>}
 
-                <div className="my-2 text-center text-xl font-medium text-black/60 dark:text-white/50">
+                <div className="py-1 text-center text-base font-medium text-black/60 dark:text-white/50 sm:py-2 sm:text-xl">
                     or
                 </div>
 
-                <div className="mt-1 grid gap-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                     <SocialButton icon={<GoogleIcon />} label="Sign up with Google" />
                     <SocialButton icon={<AppleIcon />} label="Sign up with Apple" />
                 </div>
-                
-                <div className="space-y-3 pt-2 text-sm leading-5 text-black/50 dark:text-white/50 sm:text-[15px]">
 
+                <div className="space-y-3 pt-1 text-sm leading-relaxed text-black/50 dark:text-white/50 sm:text-[15px]">
                     <CheckboxLine>
                         By creating an account, you agree to our{" "}
-                        <a href="#" className="font-medium underline underline-offset-2">
-                            Terms and Services
-                        </a>{" "}
-                        and{" "}
-                        <a href="#" className="font-medium underline underline-offset-2">
-                            Privacy Policy
-                        </a>
+                        <a href="#" className="font-medium underline underline-offset-2">Terms and Services</a>
+                        {" "}and{" "}
+                        <a href="#" className="font-medium underline underline-offset-2">Privacy Policy</a>
                     </CheckboxLine>
-
-
                 </div>
-
 
                 <button
                     type="submit"
-                    className="mt-9 flex h-11 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black text-xl font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85"
+                    className="mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
                 >
-                    Submit
+                    Create account
                 </button>
-                <p className="mt-8 text-center text-sm text-black/60 dark:text-white/55">
+
+                <p className="pt-1 text-center text-sm leading-relaxed text-black/60 dark:text-white/55 sm:pt-2">
                     Already have an account?{" "}
                     <Link to="/login" className="font-medium text-black underline underline-offset-2 dark:text-white">
                         Log in
                     </Link>
                 </p>
-
             </form>
-        </>
+        </section>
     );
 }
 
@@ -124,26 +137,30 @@ function FieldBox({
                       label,
                       placeholder,
                       type = "text",
+                      autoComplete,
                   }: {
     id: string;
     label: string;
     placeholder: string;
     type?: string;
+    autoComplete?: string;
 }) {
     const [value, setValue] = useState("");
+
     return (
-        <label className="flex h-14 items-center gap-4 rounded-[10px] border border-black/25 bg-white px-5 text-lg leading-none dark:border-white/15 dark:bg-white/5 xl:text-xl">
-            <span className="shrink-0 text-black/60 dark:text-white/60">{label}</span>
+        <label className="flex min-h-14 w-full min-w-0 flex-col items-stretch justify-center gap-1 rounded-[10px] border border-black/25 bg-white px-4 py-2.5 text-sm leading-tight dark:border-white/15 dark:bg-white/5 sm:h-14 sm:flex-row sm:items-center sm:gap-3 sm:py-0 sm:text-base">
+            <span className="shrink-0 text-xs font-medium text-black/60 dark:text-white/60 sm:text-sm">{label}</span>
             <input
                 id={id}
                 name={id}
                 type={type}
                 placeholder={placeholder}
+                autoComplete={autoComplete}
                 aria-label={label}
                 required
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
-                className="min-w-0 flex-1 bg-transparent text-black outline-none placeholder:text-black/30 dark:text-white dark:placeholder:text-white/35"
+                className="min-h-6 w-full min-w-0 bg-transparent text-base text-black outline-none placeholder:text-black/30 dark:text-white dark:placeholder:text-white/35 sm:flex-1"
             />
         </label>
     );
@@ -151,11 +168,8 @@ function FieldBox({
 
 function CheckboxLine({ children }: { children: ReactNode }) {
     return (
-        <label className="flex items-start gap-3">
-            <input
-                type="checkbox"
-                className="mt-1 size-3.5 shrink-0 accent-black dark:accent-white"
-            />
+        <label className="flex min-h-6 items-start gap-3">
+            <input type="checkbox" className="mt-1 size-4 shrink-0 accent-black dark:accent-white" />
             <span>{children}</span>
         </label>
     );

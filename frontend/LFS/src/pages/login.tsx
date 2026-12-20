@@ -1,21 +1,18 @@
 "use client";
 
-import {Link, useNavigate} from "react-router-dom";
+import { useState, type FormEvent } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
-import {useState} from "react";
-// @ts-ignore
+// @ts-ignore — uses the existing frontend Axios client
 import api from "../../api.js";
 import { useAuth } from "../auth/AuthProvider";
+
 export default function SignIn() {
+    const navigate = useNavigate();
+    const [error, setError] = useState("");
+    const { refreshSession } = useAuth();
 
-
-        const navigate = useNavigate();
-        const [error, setError] = useState("");
-        const { refreshSession } = useAuth();
-
-    async function handleSubmit(
-        event: React.FormEvent<HTMLFormElement>
-    ) {
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         setError("");
 
@@ -28,23 +25,15 @@ export default function SignIn() {
             });
 
             const token = response.data.token;
-
             if (typeof token !== "string" || !token) {
                 throw new Error("Invalid login response");
             }
 
             localStorage.setItem("token", token);
-
             const user = await refreshSession();
+            if (!user) throw new Error("Session verification failed");
 
-            if (!user) {
-                throw new Error("Session verification failed");
-            }
-
-            navigate(
-                user.role === "ADMIN" ? "/admin" : "/app",
-                { replace: true }
-            );
+            navigate(user.role === "ADMIN" ? "/admin" : "/app", { replace: true });
         } catch {
             localStorage.removeItem("token");
             setError("Unable to sign in. Check your credentials or connection.");
@@ -52,28 +41,28 @@ export default function SignIn() {
     }
 
     return (
-        <>
-            <div>
-                <h1 className="text-3xl font-medium tracking-[-0.04em] sm:text-4xl lg:text-[42px] lg:leading-[1.05] xl:text-[50px]">
+        <section className="mx-auto w-full min-w-0 max-w-xl">
+            <header>
+                <h1 className="text-3xl font-medium leading-tight tracking-[-0.04em] sm:text-4xl lg:text-[42px] lg:leading-[1.05] xl:text-[50px]">
                     Sign in
                 </h1>
-                <p className="mt-3 text-lg leading-snug text-black/60 dark:text-white/55 sm:text-xl lg:text-2xl">
+                <p className="mt-2 text-base leading-snug text-black/60 dark:text-white/55 sm:mt-3 sm:text-xl lg:text-2xl">
                     Check your lost and found reports.
                 </p>
-            </div>
+            </header>
 
-            <div className="mt-12 grid gap-4 sm:grid-cols-2">
+            <div className="mt-7 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4">
                 <SocialButton icon={<GoogleIcon />} label="Continue with Google" />
                 <SocialButton icon={<AppleIcon />} label="Continue with Apple" />
             </div>
 
-            <div className="my-10 flex items-center gap-4 text-sm font-medium text-black/50 dark:text-white/50">
-                <span className="h-px flex-1 bg-black/15 dark:bg-white/15" />
-                or sign in with email
-                <span className="h-px flex-1 bg-black/15 dark:bg-white/15" />
+            <div className="my-7 flex items-center gap-3 text-center text-xs font-medium text-black/50 dark:text-white/50 sm:my-9 sm:gap-4 sm:text-sm">
+                <span className="h-px min-w-3 flex-1 bg-black/15 dark:bg-white/15" />
+                <span>or sign in with email</span>
+                <span className="h-px min-w-3 flex-1 bg-black/15 dark:bg-white/15" />
             </div>
 
-            <form className="space-y-5" onSubmit={handleSubmit}>
+            <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit}>
                 <Field
                     id="email"
                     label="Email"
@@ -89,17 +78,17 @@ export default function SignIn() {
                     autoComplete="current-password"
                 />
 
-                <div className="flex items-center justify-between text-sm">
-                    <label className="flex items-center gap-2 text-black/60 dark:text-white/55">
+                <div className="flex flex-col gap-3 pt-1 text-sm min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between">
+                    <label className="flex min-h-6 items-center gap-2 text-black/60 dark:text-white/55">
                         <input
                             type="checkbox"
-                            className="size-3.5 rounded-[2px] border-black/25 accent-black dark:accent-white"
+                            className="size-4 shrink-0 rounded-[2px] border-black/25 accent-black dark:accent-white"
                         />
-                        Keep me signed in
+                        <span>Keep me signed in</span>
                     </label>
                     <a
                         href="#"
-                        className="font-medium text-black underline underline-offset-2 dark:text-white"
+                        className="min-h-6 self-start font-medium text-black underline underline-offset-2 dark:text-white min-[380px]:self-auto"
                     >
                         Forgot password?
                     </a>
@@ -107,20 +96,20 @@ export default function SignIn() {
 
                 <button
                     type="submit"
-                    className="mt-6 flex h-12 w-full items-center justify-center rounded-[10px] bg-black text-lg font-medium text-white transition-colors hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85"
+                    className="mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
                 >
                     Sign in
                 </button>
-                {error && <p className="text-sm text-red-600">{error}</p>}
+                {error && <p className="text-sm leading-relaxed text-red-600" role="alert">{error}</p>}
             </form>
 
-            <p className="mt-8 text-center text-sm text-black/60 dark:text-white/55">
+            <p className="mt-6 text-center text-sm leading-relaxed text-black/60 dark:text-white/55 sm:mt-8">
                 New here?{" "}
                 <Link to="/signup" className="font-medium text-black underline underline-offset-2 dark:text-white">
                     Create an account
                 </Link>
             </p>
-        </>
+        </section>
     );
 }
 
@@ -138,11 +127,8 @@ function Field({
     autoComplete?: string;
 }) {
     return (
-        <div className="space-y-2">
-            <label
-                htmlFor={id}
-                className="block text-sm font-medium text-black/75 dark:text-white/75"
-            >
+        <div className="min-w-0 space-y-2">
+            <label htmlFor={id} className="block text-sm font-medium text-black/75 dark:text-white/75">
                 {label}
             </label>
             <input
@@ -152,7 +138,7 @@ function Field({
                 placeholder={placeholder}
                 autoComplete={autoComplete}
                 required
-                className="h-13 w-full rounded-[10px] border border-black/25 bg-white px-4 py-3 text-base text-black outline-none transition-colors placeholder:text-black/35 focus:border-black dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
+                className="min-h-12 w-full min-w-0 rounded-[10px] border border-black/25 bg-white px-4 py-3 text-base text-black outline-none transition-colors placeholder:text-black/35 focus:border-black dark:border-white/15 dark:bg-white/5 dark:text-white dark:placeholder:text-white/35 dark:focus:border-white"
             />
         </div>
     );
