@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, Link } from "react-router-dom";
 
+
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
+import AuthenticationPage from "./pages/AuthenticationPage";
 import {
     GuestOnly,
     RequireAuth,
@@ -18,6 +20,8 @@ const UserDashboard = lazy(
 const AdminDashboard = lazy(
     () => import("./pages/AdminDashboard")
 );
+
+const LandingPage = lazy(() => import("./pages/LandingPage"));
 
 function HomeRedirect() {
     const { user, loading } = useAuth();
@@ -63,12 +67,13 @@ export default function App() {
             <Suspense fallback={<p role="status">Loading page…</p>}>
                 <Routes>
                     {/* Entry point */}
-                    <Route path="/" element={<HomeRedirect />} />
-
-                    {/* Guest routes */}
                     <Route element={<GuestOnly />}>
-                        <Route path="/login" element={<SignIn />} />
-                        <Route path="/signup" element={<SignUp />} />
+                        <Route path="/" element={<LandingPage />} />
+
+                        <Route element={<AuthenticationPage />}>
+                            <Route path="/login" element={<SignIn />} />
+                            <Route path="/signup" element={<SignUp />} />
+                        </Route>
                     </Route>
 
                     {/* Authenticated routes */}
