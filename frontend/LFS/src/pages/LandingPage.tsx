@@ -71,9 +71,8 @@ export default function LandingPage() {
       return true;
     }
   });
-  const [scrollIntroComplete, setScrollIntroComplete] = useState(() => !shouldRunScrollIntro);
   const [activeStep, setActiveStep] = useState(0);
-  const isScrollIntroActive = shouldRunScrollIntro && !scrollIntroComplete && !isReducedMotion;
+  const isScrollIntroActive = shouldRunScrollIntro && !isReducedMotion;
   const stepRunwayRef = useRef<HTMLDivElement>(null);
   const stepStageRef = useRef<HTMLDivElement>(null);
 
@@ -92,6 +91,7 @@ export default function LandingPage() {
     if (!runway) return;
 
     let frame = 0;
+    let introMarkedComplete = false;
     const updateStepFromScroll = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
@@ -101,7 +101,14 @@ export default function LandingPage() {
         const progress = Math.max(0, Math.min(1, -runway.getBoundingClientRect().top / travel));
         const nextStep = Math.min(steps.length - 1, Math.floor(progress * steps.length));
         setActiveStep((current) => current === nextStep ? current : nextStep);
-
+        if (progress >= 1 && !introMarkedComplete) {
+          introMarkedComplete = true;
+          try {
+            window.localStorage.setItem("lfs-how-scroll-completed", "true");
+          } catch {
+            // The intro still works when browser storage is unavailable.
+          }
+        }
       });
     };
 
