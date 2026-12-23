@@ -1,7 +1,8 @@
-"use client";
-
-import { GrainGradient } from "@paper-design/shaders-react";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 import { Outlet } from "react-router-dom";
+
+// The moving background is large, so the form never waits for it.
+const AuthBackground = lazy(() => import("../components/AuthBackground"));
 
 const flowSteps = [
     { no: "01", label: "Reported", text: "Owner posts the lost item." },
@@ -10,7 +11,19 @@ const flowSteps = [
     { no: "04", label: "Reward", text: "Owner thanks the finder." },
 ];
 
+// Phones get the form only. Leaving the panel out (not just hiding it) also
+// saves them from running its animated background.
+const phoneQuery = "(max-width: 767px)";
+
+function subscribeToPhone(onChange: () => void) {
+    const query = window.matchMedia(phoneQuery);
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+}
+
 export default function AuthenticationPage() {
+    const isPhone = useSyncExternalStore(subscribeToPhone, () => window.matchMedia(phoneQuery).matches);
+
     return (
         <section className="min-h-screen bg-white p-3 text-black antialiased [font-synthesis:none] dark:bg-[#050505] dark:text-white">
             <div className="grid min-h-[calc(100vh-1.5rem)] gap-6 lg:grid-cols-[0.94fr_1.06fr]">
@@ -20,41 +33,14 @@ export default function AuthenticationPage() {
                     </div>
                 </div>
 
-                {/* Shared background and information panel */}
-                <div className="relative flex min-h-[720px] overflow-hidden rounded-md bg-[#08241f] p-7 text-white sm:p-12 lg:min-h-0">
-                    <style>{`
-            @keyframes lfBackgroundShift {
-              0%, 100% { filter: hue-rotate(-8deg) saturate(.95); }
-              50% { filter: hue-rotate(18deg) saturate(1.08); }
-            }
-            .lf-background-motion {
-              animation: lfBackgroundShift 12s ease-in-out infinite;
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .lf-background-motion { animation: none; }
-            }
-          `}</style>
-
+                {/* Shared background and information panel (tablet and desktop only) */}
+                {!isPhone && <div className="relative flex min-h-[720px] overflow-hidden rounded-md bg-[#08241f] p-7 text-white sm:p-12 lg:min-h-0">
                     <div
                         aria-hidden="true"
                         className="pointer-events-none absolute inset-0 overflow-hidden"
                     >
-                        <div className="lf-background-motion absolute inset-0">
-                            <GrainGradient
-                                speed={1}
-                                scale={1}
-                                rotation={0}
-                                offsetX={0}
-                                offsetY={0}
-                                softness={0.7}
-                                intensity={0.32}
-                                noise={0.18}
-                                shape="corners"
-                                frame={2854.5}
-                                colors={["#287764", "#b99c68", "#174a45", "#4a9c84"]}
-                                colorBack="#08241f"
-                                className="absolute inset-0 bg-[#08241f]"
-                            />
+                        <div className="absolute inset-0">
+                            <Suspense fallback={null}><AuthBackground /></Suspense>
                         </div>
                         <div className="absolute inset-0 bg-gradient-to-b from-[#08241f]/10 via-transparent to-[#08241f]/75" />
                     </div>
@@ -102,7 +88,7 @@ export default function AuthenticationPage() {
                             ))}
                         </ol>
                     </div>
-                </div>
+                </div>}
             </div>
         </section>
     );

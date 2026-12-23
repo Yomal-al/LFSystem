@@ -1,18 +1,20 @@
-"use client";
-
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
 // @ts-ignore — uses the existing frontend Axios client
 import api from "../../api.js";
 
 export default function SignUp() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
 
     async function handleSignUp(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (busy) return;
         setError("");
+        setBusy(true);
 
         const formData = new FormData(event.currentTarget);
 
@@ -27,9 +29,11 @@ export default function SignUp() {
             };
 
             await api.post("/signup", signupData);
-            navigate("/login");
+            navigate(`/login${location.search}`, { state: location.state });
         } catch {
             setError("Unable to create your account. Check your details or connection.");
+        } finally {
+            setBusy(false);
         }
     }
 
@@ -116,14 +120,15 @@ export default function SignUp() {
 
                 <button
                     type="submit"
-                    className="mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
+                    disabled={busy}
+                    className="disabled:cursor-wait disabled:opacity-60 mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
                 >
-                    Create account
+                    {busy ? "Creating account…" : "Create account"}
                 </button>
 
                 <p className="pt-1 text-center text-sm leading-relaxed text-black/60 dark:text-white/55 sm:pt-2">
                     Already have an account?{" "}
-                    <Link to="/login" className="font-medium text-black underline underline-offset-2 dark:text-white">
+                    <Link to={`/login${location.search}`} state={location.state} className="font-medium text-black underline underline-offset-2 dark:text-white">
                         Log in
                     </Link>
                 </p>

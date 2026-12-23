@@ -1,0 +1,190 @@
+/* ───────────── Button ───────────── */
+.lf-cm-btn.lf-cm-btn {
+  --btn-bg: transparent;
+  --btn-hover: transparent;
+  --btn-text: var(--lf-forest, #08241f);
+  --btn-border: transparent;
+  --btn-edge: transparent;
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid var(--btn-border);
+  border-radius: 8px;
+  background: var(--btn-bg);
+  box-shadow: inset 0 -3px 0 var(--btn-edge);
+  color: var(--btn-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, border-color 120ms ease, box-shadow 80ms ease;
+}
+.lf-cm-btn.lf-cm-btn svg { flex: none; width: 18px; height: 18px; pointer-events: none; }
+
+.lf-cm-btn.lf-cm-btn--primary {
+  --btn-bg: var(--lf-forest-2, #123c34);
+  --btn-hover: #1b5146;
+  --btn-text: #fff;
+  --btn-edge: var(--lf-forest, #08241f);
+}
+.lf-cm-btn.lf-cm-btn--secondary {
+  --btn-bg: #fff;
+  --btn-hover: var(--lf-sage, #eaf0e6);
+  --btn-border: rgba(8, 36, 31, 0.4);
+  --btn-edge: rgba(8, 36, 31, 0.1);
+}
+.lf-cm-btn.lf-cm-btn--ghost { --btn-hover: rgba(8, 36, 31, 0.08); }
+.lf-cm-btn.lf-cm-btn--danger {
+  --btn-bg: #964c4e;
+  --btn-hover: #853f41;
+  --btn-text: #fff;
+  --btn-edge: #6b2f31;
+}
+.lf-cm-btn.lf-cm-btn--link {
+  --btn-text: var(--lf-green, #287764);
+  padding-inline: 4px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.lf-cm-btn.lf-cm-btn--sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+.lf-cm-btn.lf-cm-btn--lg { min-height: 52px; padding: 10px 24px; font-size: 16px; }
+.lf-cm-btn.lf-cm-btn--icon { width: 44px; padding: 0; }
+
+@media (hover: hover) {
+  .lf-cm-btn.lf-cm-btn:hover:not(:disabled, [aria-disabled="true"]) { background: var(--btn-hover); }
+}
+/* Pressing flattens the bottom edge */
+.lf-cm-btn.lf-cm-btn:active:not(:disabled, [aria-disabled="true"]) {
+  background: var(--btn-hover);
+  box-shadow: inset 0 2px 0 var(--btn-edge);
+}
+.lf-cm-btn.lf-cm-btn:focus-visible {
+  outline: 3px solid var(--lf-green, #287764);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.lf-cm-btn.lf-cm-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.lf-cm-btn.lf-cm-btn[aria-busy="true"] { cursor: progress; }
+
+.lf-cm-btn-label { display: inline-flex; align-items: center; gap: inherit; opacity: 0; }
+.lf-cm-btn-spinner {
+  position: absolute;
+  inset: 0;
+  width: 20px;
+  height: 20px;
+  margin: auto;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: lf-ui-spin 0.8s linear infinite;
+}
+@keyframes lf-ui-spin { to { transform: rotate(360deg); } }
+
+/* ───────────── Input (and the page's textarea) ───────────── */
+.lf-cm-input.lf-cm-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid rgba(8, 36, 31, 0.5);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--lf-ink, #0b0e14);
+  font: inherit;
+  font-size: 16px; /* below 16px, iPhones zoom the page when the field is tapped */
+  line-height: 1.4;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.lf-cm-input.lf-cm-input::placeholder { color: rgba(11, 14, 20, 0.6); opacity: 1; }
+.lf-cm-input.lf-cm-input:hover:not(:disabled) { border-color: var(--lf-forest, #08241f); }
+.lf-cm-input.lf-cm-input:focus-visible {
+  outline: none;
+  border-color: var(--lf-green, #287764);
+  box-shadow: 0 0 0 3px rgba(40, 119, 100, 0.28);
+}
+.lf-cm-input.lf-cm-input[aria-invalid="true"] { border-color: #964c4e; background: #fffafa; }
+.lf-cm-input.lf-cm-input[aria-invalid="true"]:focus-visible { box-shadow: 0 0 0 3px rgba(150, 76, 78, 0.28); }
+.lf-cm-input.lf-cm-input:disabled { background: rgba(8, 36, 31, 0.06); cursor: not-allowed; }
+.lf-cm-input.lf-cm-input::-webkit-search-cancel-button { display: none; }
+.lf-cm-input.lf-cm-textarea { height: auto; min-height: 120px; padding: 12px 14px; line-height: 1.55; resize: vertical; }
+
+.lf-cm-inputwrap { position: relative; width: 100%; }
+.lf-cm-inputwrap[data-icon] .lf-cm-input.lf-cm-input { padding-left: 44px; }
+.lf-cm-inputwrap[data-clear] .lf-cm-input.lf-cm-input { padding-right: 48px; }
+.lf-cm-inputwrap-icon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 14px;
+  display: grid;
+  place-items: center;
+  color: rgba(8, 36, 31, 0.65);
+  pointer-events: none;
+}
+.lf-cm-inputwrap-icon svg { width: 19px; height: 19px; }
+.lf-cm-inputwrap .lf-cm-inputwrap-clear {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(8, 36, 31, 0.7);
+  cursor: pointer;
+}
+.lf-cm-inputwrap .lf-cm-inputwrap-clear:hover { background: rgba(8, 36, 31, 0.08); color: var(--lf-forest, #08241f); }
+.lf-cm-inputwrap .lf-cm-inputwrap-clear:focus-visible { outline: 3px solid var(--lf-green, #287764); outline-offset: -3px; }
+
+/* ───────────── Skeleton ───────────── */
+.lf-cm-skel.lf-cm-skel {
+  background: linear-gradient(90deg, #e1e6df 35%, #eff2ec 50%, #e1e6df 65%) 100% 0 / 300% 100%;
+  animation: lf-ui-sweep 1.8s ease-in-out infinite;
+}
+.lf-cm-skel--soft { border-radius: 6px; }
+.lf-cm-skel--circle { border-radius: 50%; }
+@keyframes lf-ui-sweep { to { background-position: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lf-cm-skel.lf-cm-skel { animation: none; background: #e1e6df; }
+  .lf-cm-btn-spinner { animation-duration: 2s; }
+}
+
+/* ───────────── Dialog ───────────── */
+.lf-cm-modal { position: fixed; inset: 0; margin: auto; height: fit-content; color: var(--lf-ink, #0b0e14); }
+.lf-cm-modal::backdrop { background: rgba(8, 36, 31, 0.55); }
+.lf-cm-modal .lf-cm-dialog-head { padding-right: 40px; }
+.lf-cm-modal .lf-cm-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(8, 36, 31, 0.7);
+  cursor: pointer;
+}
+.lf-cm-modal .lf-cm-modal-close:hover { background: rgba(8, 36, 31, 0.08); color: var(--lf-forest, #08241f); }
+.lf-cm-modal .lf-cm-modal-close:focus-visible { outline: 3px solid var(--lf-green, #287764); outline-offset: -3px; }

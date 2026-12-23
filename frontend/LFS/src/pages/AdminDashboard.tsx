@@ -7,6 +7,11 @@ import {
 import api from "../../api.js";
 import "../assets/UserDashboard.css";
 import "../assets/AdminDashboard.css";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
+import { loadDashboardFonts } from "./dashboardFonts";
+
+loadDashboardFonts();
 
 type Role = "ADMIN" | "USER";
 type Account = {
@@ -30,20 +35,9 @@ const emptyForm: AccountForm = {
   firstName: "", lastName: "", email: "", password: "", mobileNo: "", address: "",
 };
 
-function tokenRole(): string {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) return "";
-    const raw = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const claims = JSON.parse(atob(raw.padEnd(Math.ceil(raw.length / 4) * 4, "=")));
-    return String(claims.role || "").toUpperCase();
-  } catch {
-    return "";
-  }
-}
-
 export default function AdminDashboard() {
-  const [role] = useState(tokenRole);
+  const navigate = useNavigate();
+  const { logout } = useAuth();
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     localStorage.getItem("laf-theme") === "dark" ? "dark" : "light",
   );
@@ -64,19 +58,19 @@ export default function AdminDashboard() {
     setLoading(true);
     setLoadError("");
     try {
-      const response = await api.get<Account[]>("/users");
-      setAccounts(response.data);
+      const response = await api.get("/users");
+      const list = Array.isArray(response.data) ? response.data : response.data?.content;
+      setAccounts(Array.isArray(list) ? list : []);
     } catch {
-      setLoadError("Could not load accounts. Sign in with an administrator account and check the backend.");
+      setLoadError("Could not load accounts. Check your connection, then press Refresh.");
     } finally {
       setLoading(false);
     }
   }
 
   useEffect(() => {
-    if (role === "ADMIN") void loadAccounts();
-    else setLoading(false);
-  }, [role]);
+    void loadAccounts();
+  }, []);
 
   const filtered = useMemo(() => accounts.filter((account) => {
     const name = `${account.firstname || ""} ${account.lastname || ""}`.toLowerCase();
@@ -111,19 +105,15 @@ export default function AdminDashboard() {
         ? "Your account is not authorized to create administrators."
         : status === 409
           ? "An account with that email already exists."
-          : "Could not create the account. Check the details and backend response.");
+          : "Could not create the account. Check the details and try again.");
     } finally {
       setSaving(false);
     }
   }
 
   function signOut() {
-    localStorage.removeItem("token");
-    window.location.assign("/login");
-  }
-
-  if (role !== "ADMIN") {
-    return <main className="uv-page"><section className="uv-panel ad-denied"><ShieldCheck size={30} /><h1>Admin access required</h1><p>This page is for administrator accounts. The backend checks permissions for account-management requests too.</p><button className="uv-primary-button" onClick={() => window.location.assign("/home")}>Back to dashboard</button></section></main>;
+    logout();
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -167,9 +157,9 @@ export default function AdminDashboard() {
             {loadError && <div className="uv-inline-error" role="alert">{loadError}</div>}
             <div className="ad-toolbar"><label className="uv-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search name, email, or phone" /></label><select className="ad-role-filter" value={roleFilter} onChange={(event) => setRoleFilter(event.target.value as "ALL" | Role)} aria-label="Filter by role"><option value="ALL">All roles</option><option value="USER">Users</option><option value="ADMIN">Admins</option></select></div>
             <div className="ad-table-wrap"><table className="ad-table"><thead><tr><th>ACCOUNT</th><th>EMAIL</th><th>PHONE</th><th>ROLE</th></tr></thead><tbody>
-              {loading ? <tr><td colSpan={4} className="ad-table-state">Loading accounts…</td></tr> : filtered.length === 0 ? <tr><td colSpan={4} className="ad-table-state">{loadError ? "Accounts are unavailable." : "No matching accounts."}</td></tr> : filtered.map((account) => { const name = `${account.firstname || ""} ${account.lastname || ""}`.trim() || "Unnamed account"; return <tr key={account.id}><td><div className="ad-person"><span className={`ad-person-avatar ${account.role === "ADMIN" ? "ad-avatar-admin" : ""}`}>{name.slice(0, 1).toUpperCase()}</span><span><strong>{name}</strong><small>Account · {account.id?.slice(0, 8) || "—"}</small></span></div></td><td>{account.email}</td><td>{account.mobileNo || "—"}</td><td><span className={`ad-role-pill ${account.role === "ADMIN" ? "ad-role-admin" : "ad-role-user"}`}>{account.role === "ADMIN" ? <Crown size={12} /> : <CircleUserRound size={12} />} {account.role || "USER"}</span></td></tr>; })}
+              {loading ? <tr><td colSpan={4} className="ad-table-state">Loading accounts…</td></tr> : filtered.length === 0 ? <tr><td colSpan={4} className="ad-table-state">{loadError ? "Accounts are unavailable." : "No matching accounts."}</td></tr> : filtered.map((account) => { const name = `${account.firstname || ""} ${account.lastname || ""}`.trim() || "Unnamed account"; return <tr key={account.id}><td><div className="ad-person"><span className={`ad-person-avatar ${account.role === "ADMIN" ? "ad-avatar-admin" : ""}`}>{name.slice(0, 1).toUpperCase()}</span><span><strong>{name}</strong><small>Account · {String(account.id ?? "—").slice(0, 8)}</small></span></div></td><td>{account.email}</td><td>{account.mobileNo || "—"}</td><td><span className={`ad-role-pill ${account.role === "ADMIN" ? "ad-role-admin" : "ad-role-user"}`}>{account.role === "ADMIN" ? <Crown size={12} /> : <CircleUserRound size={12} />} {account.role || "USER"}</span></td></tr>; })}
             </tbody></table></div>
-            <div className="ad-table-footer"><span>Showing {filtered.length} of {accounts.length} accounts</span><span>Edit and removal actions need backend endpoints.</span></div>
+            <div className="ad-table-footer"><span>Showing {filtered.length} of {accounts.length} accounts</span></div>
           </section>
           <footer className="uv-footer"><span>Manage access with care.</span><span>Found <span className="uv-brand-dot">.</span> · Administrator workspace</span></footer>
         </div>

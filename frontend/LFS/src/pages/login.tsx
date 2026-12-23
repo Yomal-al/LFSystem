@@ -1,25 +1,32 @@
-"use client";
-
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
 // @ts-ignore — uses the existing frontend Axios client
 import api from "../../api.js";
 import { useAuth } from "../auth/AuthProvider";
+import { afterLoginPath } from "../auth/redirect";
+
+// Avoids calling /api/api/signin when the Axios base URL already ends in /api.
+const SIGN_IN_PATH = /\/api\/?$/.test(String(api.defaults?.baseURL ?? "")) ? "/signin" : "/api/signin";
 
 export default function SignIn() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [error, setError] = useState("");
+    const [busy, setBusy] = useState(false);
     const { refreshSession } = useAuth();
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        if (busy) return;
         setError("");
+        setBusy(true);
 
         const formData = new FormData(event.currentTarget);
+        let newToken = "";
 
         try {
-            const response = await api.post("/api/signin", {
+            const response = await api.post(SIGN_IN_PATH, {
                 email: formData.get("email"),
                 password: formData.get("password"),
             });
@@ -29,14 +36,18 @@ export default function SignIn() {
                 throw new Error("Invalid login response");
             }
 
+            newToken = token;
             localStorage.setItem("token", token);
             const user = await refreshSession();
             if (!user) throw new Error("Session verification failed");
 
-            navigate(user.role === "ADMIN" ? "/admin" : "/app", { replace: true });
+            navigate(afterLoginPath(user.role, location), { replace: true });
         } catch {
-            localStorage.removeItem("token");
+            // Remove only what this attempt saved, never an older login that still works.
+            if (newToken && localStorage.getItem("token") === newToken) localStorage.removeItem("token");
             setError("Unable to sign in. Check your credentials or connection.");
+        } finally {
+            setBusy(false);
         }
     }
 
@@ -96,16 +107,17 @@ export default function SignIn() {
 
                 <button
                     type="submit"
-                    className="mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
+                    disabled={busy}
+                    className="disabled:cursor-wait disabled:opacity-60 mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
                 >
-                    Sign in
+                    {busy ? "Signing in…" : "Sign in"}
                 </button>
                 {error && <p className="text-sm leading-relaxed text-red-600" role="alert">{error}</p>}
             </form>
 
             <p className="mt-6 text-center text-sm leading-relaxed text-black/60 dark:text-white/55 sm:mt-8">
                 New here?{" "}
-                <Link to="/signup" className="font-medium text-black underline underline-offset-2 dark:text-white">
+                <Link to={`/signup${location.search}`} state={location.state} className="font-medium text-black underline underline-offset-2 dark:text-white">
                     Create an account
                 </Link>
             </p>

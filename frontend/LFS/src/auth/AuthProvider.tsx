@@ -1,118 +1,126 @@
-import {
-    createContext,
-    useCallback,
-    useContext,
-    useEffect,
-    useState,
-    type ReactNode,
-} from "react";
-
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 // @ts-ignore
 import api from "../../api.js";
+import { SESSION_CHECK_EVENT } from "./sessionEvents";
 
-type Role = "USER" | "ADMIN";
-
-type User = {
-    email: string;
-    role: Role;
-};
+export type Role = "USER" | "ADMIN";
+export type User = { email: string; role: Role };
 
 type AuthContextType = {
-    user: User | null;
-    loading: boolean;
-    refreshSession: () => Promise<User | null>;
-    logout: () => void;
+  user: User | null;
+  /** True only while a saved login is being checked on page load. */
+  loading: boolean;
+  /** A saved login exists but the server could not be asked about it. */
+  unreachable: boolean;
+  refreshSession: () => Promise<User | null>;
+  logout: () => void;
 };
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
+function savedToken(): string | null {
+  try {
+    return localStorage.getItem("token");
+  } catch {
+    return null;
+  }
+}
+
+function forgetToken() {
+  try {
+    localStorage.removeItem("token");
+  } catch {
+    // Storage is blocked, so there was nothing saved.
+  }
+}
+
+function errorStatus(error: unknown): number | undefined {
+  return (error as { response?: { status?: number } } | null)?.response?.status;
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
-    const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(null);
+  // Visitors without a saved login see the page at once, with no loading screen.
+  const [loading, setLoading] = useState(() => savedToken() !== null);
+  const [unreachable, setUnreachable] = useState(false);
+  const latestCheck = useRef(0);
 
-    const refreshSession = useCallback(async (): Promise<User | null> => {
-        setLoading(true);
+  /** Asks the backend who the token belongs to. The browser never decides the role. */
+  const refreshSession = useCallback(async (): Promise<User | null> => {
+    const check = ++latestCheck.current;
+    const token = savedToken();
+    const isCurrent = () => check === latestCheck.current && savedToken() === token;
 
-        try {
-            if (!localStorage.getItem("token")) {
-                setUser(null);
-                return null;
-            }
-
-            // The backend verifies the token and returns the current user.
-            const response = await api.get("/me", { timeout: 10000 });
-
-            const { email, role } = response.data;
-
-            if (
-                typeof email !== "string" ||
-                (role !== "USER" && role !== "ADMIN")
-            ) {
-                throw new Error("Invalid session response");
-            }
-
-            const currentUser: User = { email, role };
-
-            setUser(currentUser);
-            return currentUser;
-        } catch (error) {
-            setUser(null);
-
-            // Preserve the token during temporary network failures.
-            if (
-                typeof error === "object" &&
-                error !== null &&
-                "response" in error
-            ) {
-                const response = error.response as { status?: number };
-
-                if (response.status === 401 || response.status === 403) {
-                    localStorage.removeItem("token");
-                }
-            }
-
-            return null;
-        } finally {
-            setLoading(false);
-        }
-    }, []);
-
-    const logout = useCallback(() => {
-        localStorage.removeItem("token");
+    try {
+      if (!token) {
         setUser(null);
-    }, []);
+        setUnreachable(false);
+        return null;
+      }
+      const { data } = await api.get("/me", { timeout: 10000 });
+      const { email, role } = data ?? {};
+      if (typeof email !== "string" || (role !== "USER" && role !== "ADMIN")) throw new Error("Invalid session response");
+      if (!isCurrent()) return null;
+      setUnreachable(false);
+      // Keep the same object when nothing changed, so pages don't redraw.
+      setUser((previous) => (previous?.email === email && previous.role === role ? previous : { email, role }));
+      return { email, role };
+    } catch (error) {
+      if (!isCurrent()) return null;
+      const status = errorStatus(error);
+      if (status === 401 || status === 403) {
+        forgetToken();
+        setUser(null);
+        setUnreachable(false);
+      } else {
+        setUnreachable(true); // the token, and anyone already signed in, are kept
+      }
+      return null;
+    } finally {
+      if (check === latestCheck.current) setLoading(false);
+    }
+  }, []);
 
-    useEffect(() => {
-        void refreshSession();
+  const logout = useCallback(() => {
+    latestCheck.current += 1; // a check still running must not sign the person back in
+    forgetToken();
+    setUser(null);
+    setUnreachable(false);
+    setLoading(false);
+  }, []);
 
-        function handleStorage(event: StorageEvent) {
-            if (event.key === "token" || event.key === null) {
-                void refreshSession();
-            }
-        }
+  useEffect(() => {
+    void refreshSession();
 
-        window.addEventListener("storage", handleStorage);
+    // Signing in or out in another tab.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "token" || event.key === null) void refreshSession();
+    };
+    const onCheck = () => void refreshSession();
 
-        return () => {
-            window.removeEventListener("storage", handleStorage);
-        };
-    }, [refreshSession]);
+    // A 401 from any request means the login may have expired. Ask /me before
+    // signing anyone out, because one endpoint can refuse for its own reasons.
+    const interceptor = api.interceptors?.response?.use(undefined, (error: unknown) => {
+      const url = String((error as { config?: { url?: string } } | null)?.config?.url ?? "");
+      if (errorStatus(error) === 401 && savedToken() && !/\/(me|signin|signup)$/.test(url)) void refreshSession();
+      return Promise.reject(error);
+    });
 
-    return (
-        <AuthContext.Provider
-            value={{ user, loading, refreshSession, logout }}
-        >
-            {children}
-        </AuthContext.Provider>
-    );
+    window.addEventListener("storage", onStorage);
+    window.addEventListener(SESSION_CHECK_EVENT, onCheck);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener(SESSION_CHECK_EVENT, onCheck);
+      if (interceptor !== undefined) api.interceptors.response.eject(interceptor);
+    };
+  }, [refreshSession]);
+
+  const value = useMemo(() => ({ user, loading, unreachable, refreshSession, logout }), [user, loading, unreachable, refreshSession, logout]);
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error("useAuth must be used inside AuthProvider");
-    }
-
-    return context;
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used inside AuthProvider");
+  return context;
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   Bell, Check, ChevronDown, ChevronRight, Clock3, FilePlus2, Filter,
   HeartHandshake, ImagePlus, LogOut, MapPin, Menu, Moon, PackageSearch,
@@ -10,6 +10,9 @@ import { useAuth } from "../auth/AuthProvider";
 // @ts-ignore
 import api from "../../api.js";
 import "../assets/UserDashboard.css";
+import { loadDashboardFonts } from "./dashboardFonts";
+
+loadDashboardFonts();
 
 type ItemStatus = "LOST" | "FOUND" | "DELETED" | string;
 type Item = {
@@ -35,24 +38,11 @@ const emptyForm: ReportForm = {
   itemLostDate: "",
   image: null,
 };
-const navigate = useNavigate();
-const { logout } = useAuth();
 
-function signOut() {
-  logout();
-  navigate("/login", { replace: true });
-}
-
-function getTokenEmail(): string {
-  try {
-    const token = localStorage.getItem("token");
-    if (!token) return "";
-    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
-    const decoded = JSON.parse(atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, "=")));
-    return typeof decoded.sub === "string" ? decoded.sub : "";
-  } catch {
-    return "";
-  }
+/** The lists arrive either as a plain array or as a page: { content: [...] }. */
+function toItems(data: Item[] | { content?: Item[] } | null | undefined): Item[] {
+  if (Array.isArray(data)) return data;
+  return Array.isArray(data?.content) ? data.content : [];
 }
 
 function displayName(email: string): string {
@@ -61,14 +51,16 @@ function displayName(email: string): string {
 }
 
 function StatusPill({ status }: { status?: ItemStatus }) {
-  const normalized = (status || "OPEN").toUpperCase();
+  const normalized = String(status || "OPEN").toUpperCase();
   const label = normalized === "LOST" ? "Open report" : normalized.toLowerCase();
   return <span className={`uv-status uv-status-${normalized.toLowerCase()}`}>{label}</span>;
 }
 
 export default function UserDashboard() {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
-  const email = useMemo(getTokenEmail, []);
+  const email = user?.email ?? "";
   const name = displayName(email);
   const [items, setItems] = useState<Item[]>([]);
   const [lostItems, setLostItems] = useState<Item[]>([]);
@@ -78,6 +70,7 @@ export default function UserDashboard() {
   const [submitSuccess, setSubmitSuccess] = useState("");
   const [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
+  const [showAll, setShowAll] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showMobileNav, setShowMobileNav] = useState(false);
   const [theme, setTheme] = useState<"light" | "dark">(() =>
@@ -95,29 +88,28 @@ export default function UserDashboard() {
     localStorage.setItem("laf-theme", theme);
   }, [theme]);
 
+  const loadReports = useCallback(async (isActive: () => boolean = () => true) => {
+    setLoadError("");
+    try {
+      const [mine, lost] = await Promise.all([
+        email ? api.get("/items", { params: { email } }) : Promise.resolve({ data: [] }),
+        api.get("/items/lostitems"),
+      ]);
+      if (!isActive()) return;
+      setItems(toItems(mine.data));
+      setLostItems(toItems(lost.data));
+    } catch {
+      if (isActive()) setLoadError("We couldn't load your reports. Check your connection and refresh the page.");
+    } finally {
+      if (isActive()) setLoading(false);
+    }
+  }, [email]);
+
   useEffect(() => {
     let active = true;
-    async function loadData() {
-      setLoading(true);
-      setLoadError("");
-      try {
-        const [mine, lost] = await Promise.all([
-          email ? api.get<Item[]>("/items", { params: { email } }) : Promise.resolve({ data: [] as Item[] }),
-          api.get<Item[]>("/items/lostitems"),
-        ]);
-        if (active) {
-          setItems(mine.data);
-          setLostItems(lost.data);
-        }
-      } catch {
-        if (active) setLoadError("We couldn't load reports. Check that you're signed in and the backend is running.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadData();
+    void loadReports(() => active);
     return () => { active = false; };
-  }, [email]);
+  }, [loadReports]);
 
   const filteredItems = items.filter((item) =>
     `${item.itemName} ${item.itemDescription || ""}`.toLowerCase().includes(search.toLowerCase()),
@@ -159,22 +151,19 @@ export default function UserDashboard() {
       setSubmitSuccess("Your report was submitted.");
       setForm(emptyForm);
       if (imageInput.current) imageInput.current.value = "";
-      const [mine, lost] = await Promise.all([
-        email ? api.get<Item[]>("/items", { params: { email } }) : Promise.resolve({ data: [] as Item[] }),
-        api.get<Item[]>("/items/lostitems"),
-      ]);
-      setItems(mine.data);
-      setLostItems(lost.data);
     } catch {
-      setSubmitError("The report couldn't be saved. The backend needs a POST /api/items endpoint that accepts the item details and photo.");
+      setSubmitError("Your report couldn't be saved. Please try again in a moment.");
+      return;
     } finally {
       setBusy(false);
     }
+    // Separate from saving: a failed refresh must not look like a failed report.
+    await loadReports();
   }
 
   function signOut() {
-    localStorage.removeItem("token");
-    window.location.assign("/login");
+    logout();
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -241,8 +230,8 @@ export default function UserDashboard() {
               <div className="uv-panel-heading"><div><div className="uv-eyebrow">YOUR ACTIVITY</div><h2>My reports</h2></div><a className="uv-text-link" href="#report-item">New report <Plus size={15} /></a></div>
               <div className="uv-toolbar"><label className="uv-search"><Search size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search your reports" /></label><button className="uv-filter-button" type="button" title="Filter reports"><Filter size={16} /><span>Filter</span><ChevronDown size={14} /></button></div>
               {loadError && <div className="uv-inline-error">{loadError}</div>}
-              {loading ? <div className="uv-empty"><span className="uv-loader" /><p>Loading reports…</p></div> : filteredItems.length === 0 ? <div className="uv-empty"><span className="uv-empty-icon"><PackageSearch size={21} /></span><strong>{search ? "No matching reports" : "No reports yet"}</strong><p>{search ? "Try another search term." : "When you report a missing item, you’ll find it here."}</p>{!search && <a href="#report-item" className="uv-small-button">Create your first report <ChevronRight size={15} /></a>}</div> : <div className="uv-report-list">{filteredItems.slice(0, 5).map((item) => <article className="uv-report-row" key={item.id}><span className="uv-item-thumb"><PackageSearch size={19} /></span><div className="uv-report-info"><strong>{item.itemName}</strong><p>{item.itemDescription || "No description provided"}</p><small><Clock3 size={12} /> {item.itemLostDate || item.date || "Date not provided"}</small></div><StatusPill status={item.itemStatus} /><button className="uv-row-more" aria-label={`View ${item.itemName}`}><ChevronRight size={17} /></button></article>)}</div>}
-              {items.length > 5 && <a className="uv-view-all" href="#my-reports">View all reports <ChevronRight size={15} /></a>}
+              {loading ? <div className="uv-empty"><span className="uv-loader" /><p>Loading reports…</p></div> : filteredItems.length === 0 ? <div className="uv-empty"><span className="uv-empty-icon"><PackageSearch size={21} /></span><strong>{search ? "No matching reports" : "No reports yet"}</strong><p>{search ? "Try another search term." : "When you report a missing item, you’ll find it here."}</p>{!search && <a href="#report-item" className="uv-small-button">Create your first report <ChevronRight size={15} /></a>}</div> : <div className="uv-report-list">{(showAll ? filteredItems : filteredItems.slice(0, 5)).map((item) => <article className="uv-report-row" key={item.id}><span className="uv-item-thumb"><PackageSearch size={19} /></span><div className="uv-report-info"><strong>{item.itemName}</strong><p>{item.itemDescription || "No description provided"}</p><small><Clock3 size={12} /> {item.itemLostDate || item.date || "Date not provided"}</small></div><StatusPill status={item.itemStatus} /><button className="uv-row-more" aria-label={`View ${item.itemName}`}><ChevronRight size={17} /></button></article>)}</div>}
+              {filteredItems.length > 5 && <button type="button" className="uv-view-all" onClick={() => setShowAll((value) => !value)}>{showAll ? "Show fewer reports" : "View all reports"} <ChevronRight size={15} /></button>}
             </section>
 
             <aside className="uv-panel uv-community-panel" id="community">

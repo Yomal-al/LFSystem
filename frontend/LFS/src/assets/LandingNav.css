@@ -176,23 +176,6 @@
   outline-offset: 3px;
 }
 
-.lf-landing[data-theme="dark"] .lf-topnav {
-  --lf-paper: #0c221b;
-  --lf-ink: #f4f4ed;
-  --lf-line: rgba(255, 255, 255, 0.14);
-  --lf-forest: #347b59;
-  --lf-forest-deep: #286a4c;
-  --lf-accent: #e4ba5c;
-}
-
-.lf-landing[data-theme="dark"] .lf-topnav-cta {
-  background: #347b59;
-}
-
-.lf-landing[data-theme="dark"] .lf-topnav-cta:hover {
-  background: #408b67;
-}
-
 @media (max-width: 760px) {
   .lf-topnav-inner {
     width: min(100% - 32px, 1180px);
@@ -224,5 +207,3 @@
     transition: none;
   }
 }
-
-

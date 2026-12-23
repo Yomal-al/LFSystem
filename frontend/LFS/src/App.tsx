@@ -1,100 +1,89 @@
-import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes, Link } from "react-router-dom";
-
-
+import { lazy, Suspense, useEffect } from "react";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
-import AuthenticationPage from "./pages/AuthenticationPage";
-import {
-    GuestOnly,
-    RequireAuth,
-    RequireRole,
-} from "./auth/RouteGuards";
+import { GuestOnly, RequireAuth, RequireRole } from "./auth/RouteGuards";
+import { homePath } from "./auth/redirect";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { LoadingScreen } from "./components/LoadingScreen";
+import { ScrollToTop } from "./components/ScrollToTop";
 
-const SignIn = lazy(() => import("./pages/login"));
-const SignUp = lazy(() => import("./pages/signup"));
-
-const UserDashboard = lazy(
-    () => import("./pages/UserDashboard")
-);
-
-const AdminDashboard = lazy(
-    () => import("./pages/AdminDashboard")
-);
+const loadCommunity = () => import("./pages/CommunityPage");
+const loadAuth = () => import("./pages/AuthenticationPage");
+const loadSignIn = () => import("./pages/login");
+const loadSignUp = () => import("./pages/signup");
 
 const LandingPage = lazy(() => import("./pages/LandingPage"));
+const CommunityPage = lazy(loadCommunity);
+const AuthenticationPage = lazy(loadAuth);
+const SignIn = lazy(loadSignIn);
+const SignUp = lazy(loadSignUp);
+const UserDashboard = lazy(() => import("./pages/UserDashboard"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
+/** Fetches the public pages once the first one is up, so opening them is instant. */
+function usePreloadPublicPages() {
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      for (const load of [loadCommunity, loadAuth, loadSignIn, loadSignUp]) load().catch(() => undefined);
+    }, 2500);
+    return () => window.clearTimeout(timer);
+  }, []);
+}
+
+/** /home goes to the right dashboard, or to the login page. */
 function HomeRedirect() {
-    const { user, loading } = useAuth();
-
-    if (loading) {
-        return <p role="status">Loading…</p>;
-    }
-
-    if (!user) {
-        return <Navigate to="/login" replace />;
-    }
-
-    return (
-        <Navigate
-            to={user.role === "ADMIN" ? "/admin" : "/app"}
-            replace
-        />
-    );
+  const { user, loading } = useAuth();
+  if (loading) return <LoadingScreen />;
+  return <Navigate to={user ? homePath(user.role) : "/login"} replace />;
 }
 
-function ForbiddenPage() {
-    return (
-        <main className="p-8">
-            <h1>403 — Access denied</h1>
-            <p>Your account does not have permission to open this page.</p>
-            <Link to="/">Return to dashboard</Link>
-        </main>
-    );
-}
-
-function NotFoundPage() {
-    return (
-        <main className="p-8">
-            <h1>404 — Page not found</h1>
-            <Link to="/">Return home</Link>
-        </main>
-    );
+function MessagePage({ title, text, link }: { title: string; text?: string; link: string }) {
+  return (
+    <main className="mx-auto grid min-h-screen max-w-xl content-center gap-3 p-8">
+      <h1 className="text-3xl font-semibold">{title}</h1>
+      {text && <p>{text}</p>}
+      <Link className="justify-self-start underline underline-offset-4" to="/">{link}</Link>
+    </main>
+  );
 }
 
 export default function App() {
-    return (
-        <AuthProvider>
-            <Suspense fallback={<p role="status">Loading page…</p>}>
-                <Routes>
-                    {/* Entry point */}
-                    <Route element={<GuestOnly />}>
-                        <Route path="/" element={<LandingPage />} />
+  usePreloadPublicPages();
 
-                        <Route element={<AuthenticationPage />}>
-                            <Route path="/login" element={<SignIn />} />
-                            <Route path="/signup" element={<SignUp />} />
-                        </Route>
-                    </Route>
+  return (
+    <ErrorBoundary>
+      <AuthProvider>
+        <ScrollToTop />
+        <Suspense fallback={<LoadingScreen />}>
+          <Routes>
+            {/* Open to everyone, signed in or not */}
+            <Route path="/community" element={<CommunityPage />} />
 
-                    {/* Authenticated routes */}
-                    <Route element={<RequireAuth />}>
-                        <Route element={<RequireRole role="USER" />}>
-                            <Route path="/app" element={<UserDashboard />} />
-                        </Route>
+            {/* Visitors only: signed-in people are sent to their dashboard */}
+            <Route element={<GuestOnly />}>
+              <Route path="/" element={<LandingPage />} />
+              <Route element={<AuthenticationPage />}>
+                <Route path="/login" element={<SignIn />} />
+                <Route path="/signup" element={<SignUp />} />
+              </Route>
+            </Route>
 
-                        <Route element={<RequireRole role="ADMIN" />}>
-                            <Route path="/admin" element={<AdminDashboard />} />
-                        </Route>
-                    </Route>
+            {/* Signed in, with the matching role */}
+            <Route element={<RequireAuth />}>
+              <Route element={<RequireRole role="USER" />}>
+                <Route path="/app" element={<UserDashboard />} />
+              </Route>
+              <Route element={<RequireRole role="ADMIN" />}>
+                <Route path="/admin" element={<AdminDashboard />} />
+              </Route>
+            </Route>
 
-                    {/* Existing URL compatibility */}
-                    <Route path="/home" element={<HomeRedirect />} />
-
-                    {/* Error pages */}
-                    <Route path="/403" element={<ForbiddenPage />} />
-                    <Route path="*" element={<NotFoundPage />} />
-                </Routes>
-            </Suspense>
-        </AuthProvider>
-    );
+            <Route path="/home" element={<HomeRedirect />} />
+            <Route path="/403" element={<MessagePage title="You can’t open this page" text="Your account doesn’t have permission to see it." link="Back to your dashboard" />} />
+            <Route path="*" element={<MessagePage title="Page not found" link="Back to the home page" />} />
+          </Routes>
+        </Suspense>
+      </AuthProvider>
+    </ErrorBoundary>
+  );
 }

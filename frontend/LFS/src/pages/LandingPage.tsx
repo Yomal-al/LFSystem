@@ -1,44 +1,47 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Check,
-  Gift,
-  HandHeart,
-  MapPin,
   PackageSearch,
-  Search,
-  ShieldCheck
+  Search
 } from "lucide-react";
 import "../assets/LandingPage.css";
 import returnMomentArt from "../assets/svg/return-moment.svg";
 import handOff from "../assets/svg/handoff.svg";
+import stepPostArt from "../assets/svg/step-post.svg";
+import stepMatchArt from "../assets/svg/step-match.svg";
+import stepReturnArt from "../assets/svg/step-return.svg";
+import stepThanksArt from "../assets/svg/step-thanks.svg";
 import { useEffect, useRef, useState } from "react";
 import LandingNav from "../components/LandingNav";
 
 const steps = [
   {
     number: "01",
-    icon: PackageSearch,
+    art: stepPostArt,
+    alt: "A woman uploads a photo of her lost keys from her phone",
     title: "Post a missing item",
-    copy: "Share a clear photo and the details people need to recognise what went missing.",
+    copy: "Add a clear photo, then say what the item looks like and when you lost it. Your report goes on the community board, where people nearby can spot it.",
   },
   {
     number: "02",
-    icon: Search,
+    art: stepMatchArt,
+    alt: "A man finds the keys he is holding in the lost items list on his phone",
     title: "Check for a match",
-    copy: "Look through open reports and see if one matches something you have found.",
+    copy: "Found something? Look through the open reports and compare the photo, description and date with what you have. A small detail, like a key tag, can confirm it.",
   },
   {
     number: "03",
-    icon: ShieldCheck,
+    art: stepReturnArt,
+    alt: "The owner and the finder agree on the phone where and when to meet",
     title: "Arrange its return",
-    copy: "Confirm the details together and plan a safe handover.",
+    copy: "Talk it through before you meet. Ask about a detail only the owner would know, then agree on a time and a busy public place for the handover.",
   },
   {
     number: "04",
-    icon: Gift,
+    art: stepThanksArt,
+    alt: "The owner gives the finder a wrapped gift",
     title: "Say a little thanks",
-    copy: "After the item is returned, the owner may send a gift.",
+    copy: "Once the item is safely back, the owner can choose to send the finder a small gift. It is always optional, and a kind word counts too.",
   },
 ];
 
@@ -59,68 +62,67 @@ function BrandMark() {
 }
 
 export default function LandingPage() {
-  const [isReducedMotion, setIsReducedMotion] = useState(() =>
-      typeof window === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-  const [shouldRunScrollIntro] = useState(() => {
-    if (typeof window === "undefined") return false;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-    try {
-      return window.localStorage.getItem("lfs-how-scroll-completed") !== "true";
-    } catch {
-      return true;
-    }
-  });
   const [activeStep, setActiveStep] = useState(0);
-  const isScrollIntroActive = shouldRunScrollIntro && !isReducedMotion;
   const stepRunwayRef = useRef<HTMLDivElement>(null);
   const stepStageRef = useRef<HTMLDivElement>(null);
+  const stepCardRefs = useRef<(HTMLLIElement | null)[]>([]);
 
+  // Ties the four cards to the scroll position, forwards and backwards.
+  // --slide: 0 = off to the right, 1 = in place. --depth: cards lying on top.
+  // The CSS ignores both for reduced motion and very short screens.
   useEffect(() => {
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncPreference = () => setIsReducedMotion(motionPreference.matches);
-    syncPreference();
-    motionPreference.addEventListener("change", syncPreference);
-    return () => motionPreference.removeEventListener("change", syncPreference);
-  }, []);
-
-  useEffect(() => {
-    if (!isScrollIntroActive) return;
-
     const runway = stepRunwayRef.current;
-    if (!runway) return;
+    const stage = stepStageRef.current;
+    if (!runway || !stage) return;
 
     let frame = 0;
-    let introMarkedComplete = false;
-    const updateStepFromScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        const stageHeight = stepStageRef.current?.offsetHeight ?? window.innerHeight;
-        const travel = Math.max(1, runway.offsetHeight - stageHeight);
-        const progress = Math.max(0, Math.min(1, -runway.getBoundingClientRect().top / travel));
-        const nextStep = Math.min(steps.length - 1, Math.floor(progress * steps.length));
-        setActiveStep((current) => current === nextStep ? current : nextStep);
-        if (progress >= 1 && !introMarkedComplete) {
-          introMarkedComplete = true;
-          try {
-            window.localStorage.setItem("lfs-how-scroll-completed", "true");
-          } catch {
-            // The intro still works when browser storage is unavailable.
-          }
-        }
+    let stageTop = 0;
+    let travel = 1;
+    const measure = () => {
+      stageTop = parseFloat(getComputedStyle(stage).top) || 0;
+      travel = Math.max(1, runway.offsetHeight - stage.offsetHeight);
+    };
+    const update = () => {
+      frame = 0;
+      const progress = Math.max(0, Math.min(1, (stageTop - runway.getBoundingClientRect().top) / travel));
+      const position = progress * (steps.length - 1);
+
+      const slides = steps.map((_, index) => {
+        if (index === 0) return 1;
+        // Each card slides for 70% of its turn, then rests so it can be read.
+        const raw = Math.max(0, Math.min(1, (position - (index - 1) - 0.15) / 0.7));
+        return raw * raw * (3 - 2 * raw);
       });
+
+      slides.forEach((slide, index) => {
+        const card = stepCardRefs.current[index];
+        if (!card) return;
+        const depth = slides.slice(index + 1).reduce((total, value) => total + value, 0);
+        card.style.setProperty("--slide", slide.toFixed(4));
+        card.style.setProperty("--depth", depth.toFixed(4));
+      });
+      setActiveStep(slides.filter((slide) => slide > 0.5).length - 1);
+    };
+    const requestUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
     };
 
-    window.addEventListener("scroll", updateStepFromScroll, { passive: true });
-    window.addEventListener("resize", updateStepFromScroll);
-    updateStepFromScroll();
+    const observer = new ResizeObserver(() => {
+      measure();
+      requestUpdate();
+    });
+    observer.observe(runway);
+    observer.observe(stage);
+
+    measure();
+    update();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateStepFromScroll);
-      window.removeEventListener("resize", updateStepFromScroll);
+      window.removeEventListener("scroll", requestUpdate);
+      observer.disconnect();
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [isScrollIntroActive]);
+  }, []);
 
   return (
       <div className="lf-landing">
@@ -151,7 +153,7 @@ export default function LandingPage() {
                     Report a missing item
                     <ArrowRight aria-hidden="true" size={17} />
                   </Link>
-                  <Link className="lf-button lf-button-secondary" to="/login">
+                  <Link className="lf-button lf-button-secondary" to="/community">
                     <Search aria-hidden="true" size={18} />
                     Check the community board
                   </Link>
@@ -161,33 +163,13 @@ export default function LandingPage() {
               </div>
 
               <div className="lf-hero-visual">
-                <div className="lf-map-pin lf-map-pin-one" aria-hidden="true" />
-                <div className="lf-map-pin lf-map-pin-two" aria-hidden="true" />
-                <div className="lf-art-halo" aria-hidden="true" />
                 <img
                     className="lf-handoff-art"
                     src={returnMomentArt}
+                    width={680}
+                    height={444}
                     alt="Two neighbours meeting as a found item is returned"
                 />
-
-                <article className="lf-example-card" aria-label="Example community post">
-
-                  <div className="lf-example-content">
-                  <span className="lf-example-icon" aria-hidden="true">
-                    <Search size={17} />
-                  </span>
-                    <div>
-                      <h2>Keys with a blue tag</h2>
-                      <p><MapPin aria-hidden="true" size={13} /> Near the library entrance</p>
-                    </div>
-                  </div>
-                  <div className="lf-example-status"><Check aria-hidden="true" size={13} /> Open report</div>
-                </article>
-
-                <div className="lf-kindness-note">
-                  <span className="lf-kindness-icon"><HandHeart aria-hidden="true" size={16} /></span>
-                  <span><strong>Found with care.</strong><br />Returned with a thank-you.</span>
-                </div>
               </div>
             </div>
           </section>
@@ -200,18 +182,18 @@ export default function LandingPage() {
               <path className="lf-how-wave-line" d="M0 548 C161 468 313 478 470 547 S778 629 926 548 S1210 474 1440 543" />
             </svg>
             <div className="lf-how-inner">
-              <div className={isScrollIntroActive ? "lf-step-runway lf-step-runway-intro" : "lf-step-runway lf-step-runway-manual"} ref={stepRunwayRef}>
+              <div className="lf-step-runway lf-step-runway-manual lf-step-runway-slide" ref={stepRunwayRef}>
                 <div className="lf-step-stage" ref={stepStageRef} role="region" aria-labelledby="lf-how-title">
                   <div className="lf-section-heading">
                     <h2 id="lf-how-title">Four steps to bring it home.</h2>
                     <br/>
+
                   </div>
 
                   <div className="lf-step-status">
-                    <p className="lf-step-count" aria-live="polite" aria-atomic="true">
-                      Step <strong>{String(activeStep + 1).padStart(2, "0")}</strong> of {String(steps.length).padStart(2, "0")}
-                    </p>
-                    <p className="lf-step-count-static">Four simple steps</p>
+                    <div></div>
+                    <br/>
+                    <br/>
                     <div className="lf-step-progress" aria-hidden="true">
                       {steps.map(({ number }, index) => (
                           <span className={index <= activeStep ? "lf-progress-active" : ""} key={number} />
@@ -231,26 +213,26 @@ export default function LandingPage() {
                       <circle className="lf-step-art-pin-dot" cx="125" cy="92" r="5" />
                     </svg>
                     <ol className="lf-steps" aria-label="The four steps to return a lost item">
-                      {steps.map(({ number, icon: Icon, title, copy }, index) => (
+                      {steps.map(({ number, art, alt, title, copy }, index) => (
                           <li
-                              className={isScrollIntroActive && index !== activeStep ? "lf-step" : "lf-step lf-step-active"}
+                              className="lf-step lf-step-active"
                               key={number}
-                              aria-hidden={isScrollIntroActive && index !== activeStep}
-                              aria-current={isScrollIntroActive && index === activeStep ? "step" : undefined}
+                              ref={(node) => { stepCardRefs.current[index] = node; }}
                           >
-                            <div className="lf-step-top">
-                              <span className="lf-step-icon"><Icon aria-hidden="true" size={24} strokeWidth={1.8} /></span>
+                            <div className="lf-step-copy">
                               <span className="lf-step-number">{number}</span>
+                              <h3>{title}</h3>
+                              <p>{copy}</p>
                             </div>
-                            <h3>{title}</h3>
-                            <p>{copy}</p>
+                            <img className="lf-step-scene" src={art} alt={alt} width={680} height={428} />
                           </li>
                       ))}
                     </ol>
                   </div>
-                  {isScrollIntroActive && (
-                      <p className="lf-scroll-hint"><span aria-hidden="true">↓</span> Scroll to see the next step</p>
-                  )}
+                  <br/>
+                  <p className={activeStep < steps.length - 1 ? "lf-scroll-hint" : "lf-scroll-hint lf-scroll-hint-done"} aria-hidden="true">
+                    <span>↓</span> Scroll to see the next step
+                  </p>
                 </div>
               </div>
             </div>
@@ -279,11 +261,7 @@ export default function LandingPage() {
             <section className="lf-community" id="community" aria-labelledby="lf-community-title">
               <div className="lf-community-copy">
                 <h2 id="lf-community-title">Good people help things find their way back.</h2>
-                <p>
-                  LFS brings the person who lost an item and the person who found it
-                  into one simple place. Once it’s safely returned, an optional gift
-                  lets the owner say thanks.
-                </p>
+
 
               </div>
               <div className="lf-community-points">
@@ -306,6 +284,8 @@ export default function LandingPage() {
           <section className="lf-final-cta" aria-labelledby="lf-final-title">
             <div>
               <br/>
+              <br/>
+              <br/>
               <h2 id="lf-final-title">Ready to help your community?</h2>
               <p>Create an account to post a missing item or check reports from your neighbors.</p>
             </div>
@@ -317,7 +297,6 @@ export default function LandingPage() {
             <div className="lf-faq-inner">
               <h2 id="lf-faq-title">A few things you may be wondering.</h2>
 
-              <br/>
               <div className="lf-faq-list">
                 <details>
                   <summary>How do I report an item I have lost?</summary>
@@ -349,7 +328,7 @@ export default function LandingPage() {
 
             <nav className="lf-footer-nav" aria-label="Footer navigation">
               <h2>Explore</h2>
-              <Link to="/#lf-main">Home</Link>
+              <a href="#lf-main">Home</a>
               <a href="#how-it-works">How it works</a>
               <a href="#faq">Frequently asked questions</a>
               <a href="#community">Our community</a>
