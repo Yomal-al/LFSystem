@@ -10,13 +10,13 @@ import {
   type LostItem,
 } from "./communityApi";
 
-/** "missing" means the backend has no such endpoint yet (404/405). */
+/** "missing" means the backend has no such public endpoint yet, so it answers 401, 403, 404 or 405. */
 type Status = "loading" | "ready" | "error" | "missing";
 
 const RETURNED_PAGE_SIZE = 5;
 
 function failure(error: unknown): { status: Status; message: string } {
-  const missing = error instanceof ApiError && (error.status === 404 || error.status === 405);
+  const missing = error instanceof ApiError && [401, 403, 404, 405].includes(error.status);
   return { status: missing ? "missing" : "error", message: friendlyError(error) };
 }
 

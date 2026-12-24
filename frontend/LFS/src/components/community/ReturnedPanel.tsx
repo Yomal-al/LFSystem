@@ -87,7 +87,7 @@ function ReturnedItem({ item, onOpen }: { item: LostItem; onOpen: (item: LostIte
           {item.returnedAt && <p>Returned {shortDay(item.returnedAt)}</p>}
           {people && <p>{people.charAt(0).toUpperCase() + people.slice(1)}</p>}
         </div>
-        <ItemPicture item={item} />
+        <ItemPicture item={item} photoOnly />
       </div>
 
       {status === "error" && (

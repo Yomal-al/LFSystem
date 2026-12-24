@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import type { LostItem } from "../../api/communityApi";
-import { LostPoster } from "../LostItemCard";
-import { Skeleton } from "../ui/skeleton";
+import { LostItemCard } from "../LostItemCard";
+import { LoadingCard } from "./LoadingCard";
 
 const SLIDE_EVERY_MS = 4500;
 
@@ -77,15 +77,15 @@ export function NewlyLost({ items, loading, onOpen }: Props) {
 
       {loading ? (
         <div className="lf-cm-track" aria-busy="true" aria-label="Loading newly lost items">
-          {[0, 1, 2, 3].map((key) => (
-            <div className="lf-cm-slide" key={key}><Skeleton height={330} style={{ borderRadius: 2 }} /></div>
+          {[0, 1, 2, 3, 4].map((key) => (
+            <div className="lf-cm-slide" key={key}><LoadingCard /></div>
           ))}
         </div>
       ) : (
         <ul className="lf-cm-track" ref={trackRef}>
           {items.map((item) => (
             <li className="lf-cm-slide" key={item.id}>
-              <LostPoster item={item} onOpen={onOpen} />
+              <LostItemCard item={item} onOpen={onOpen} />
             </li>
           ))}
         </ul>

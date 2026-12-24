@@ -17,7 +17,8 @@ const CommunityPage = lazy(loadCommunity);
 const AuthenticationPage = lazy(loadAuth);
 const SignIn = lazy(loadSignIn);
 const SignUp = lazy(loadSignUp);
-const UserDashboard = lazy(() => import("./pages/UserDashboard"));
+const ReportItem = lazy(() => import("./pages/ReportItem"));
+const FoundItem = lazy(() => import("./pages/FoundItem"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
 /** Fetches the public pages once the first one is up, so opening them is instant. */
@@ -30,7 +31,7 @@ function usePreloadPublicPages() {
   }, []);
 }
 
-/** /home goes to the right dashboard, or to the login page. */
+/** /home goes to the right start page, or to the login page. */
 function HomeRedirect() {
   const { user, loading } = useAuth();
   if (loading) return <LoadingScreen />;
@@ -59,7 +60,7 @@ export default function App() {
             {/* Open to everyone, signed in or not */}
             <Route path="/community" element={<CommunityPage />} />
 
-            {/* Visitors only: signed-in people are sent to their dashboard */}
+            {/* Visitors only: signed-in people are sent to their own start page */}
             <Route element={<GuestOnly />}>
               <Route path="/" element={<LandingPage />} />
               <Route element={<AuthenticationPage />}>
@@ -71,7 +72,8 @@ export default function App() {
             {/* Signed in, with the matching role */}
             <Route element={<RequireAuth />}>
               <Route element={<RequireRole role="USER" />}>
-                <Route path="/app" element={<UserDashboard />} />
+                <Route path="/report-item" element={<ReportItem />} />
+                <Route path="/found-item/:itemId" element={<FoundItem />} />
               </Route>
               <Route element={<RequireRole role="ADMIN" />}>
                 <Route path="/admin" element={<AdminDashboard />} />
@@ -79,7 +81,9 @@ export default function App() {
             </Route>
 
             <Route path="/home" element={<HomeRedirect />} />
-            <Route path="/403" element={<MessagePage title="You can’t open this page" text="Your account doesn’t have permission to see it." link="Back to your dashboard" />} />
+            {/* The old dashboard address, in case someone saved it */}
+            <Route path="/app" element={<Navigate to="/community" replace />} />
+            <Route path="/403" element={<MessagePage title="You can’t open this page" text="Your account doesn’t have permission to see it." link="Go back" />} />
             <Route path="*" element={<MessagePage title="Page not found" link="Back to the home page" />} />
           </Routes>
         </Suspense>

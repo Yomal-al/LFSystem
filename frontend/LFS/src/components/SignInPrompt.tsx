@@ -5,16 +5,15 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 
 export const COMMUNITY_PATH = "/community";
 
-/**
- * Where to send people so they land back on /community after authenticating.
- * Both mechanisms are provided – read whichever your Login/Signup pages use:
- *   • query string:   /login?redirect=%2Fcommunity
- *   • router state:   location.state.from.pathname === "/community"
- */
-export function authLink(target: "/login" | "/signup") {
+export const REPORT_PATH = "/report-item";
+
+export const foundPath = (itemId: string) => `/found-item/${encodeURIComponent(itemId)}`;
+
+/** A login or sign-up link that brings people to `returnTo` afterwards. */
+export function authLink(target: "/login" | "/signup", returnTo: string = COMMUNITY_PATH) {
   return {
-    to: `${target}?redirect=${encodeURIComponent(COMMUNITY_PATH)}`,
-    state: { from: { pathname: COMMUNITY_PATH } },
+    to: `${target}?redirect=${encodeURIComponent(returnTo)}`,
+    state: { from: { pathname: returnTo } },
   };
 }
 
@@ -23,11 +22,14 @@ type Props = {
   onOpenChange: (open: boolean) => void;
   /** signed-out → offer login/signup; wrong-role → explain (e.g. an admin account). */
   mode: "signed-out" | "wrong-role";
+  /** The page they were heading to: the report form, or the found form of an item. */
+  returnTo?: string;
 };
 
-export function SignInPrompt({ open, onOpenChange, mode }: Props) {
-  const login = authLink("/login");
-  const signup = authLink("/signup");
+export function SignInPrompt({ open, onOpenChange, mode, returnTo = REPORT_PATH }: Props) {
+  const posting = returnTo === REPORT_PATH;
+  const login = authLink("/login", returnTo);
+  const signup = authLink("/signup", returnTo);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -37,12 +39,12 @@ export function SignInPrompt({ open, onOpenChange, mode }: Props) {
             {mode === "signed-out" ? <LogIn size={20} /> : <ShieldAlert size={20} />}
           </span>
           <DialogTitle className="lf-cm-dialog-title">
-            {mode === "signed-out" ? "Sign in to post a lost item" : "This account can’t post"}
+            {mode === "signed-out" ? (posting ? "Sign in to post a lost item" : "Sign in to mark it as found") : "This account can’t do that"}
           </DialogTitle>
           <DialogDescription className="lf-cm-dialog-copy">
             {mode === "signed-out"
-              ? "Browsing the board is open to everyone. To post, you’ll need a free account — we’ll bring you straight back here afterwards."
-              : "Posting lost items is limited to regular member accounts. Please sign in with a member account to publish."}
+              ? "Browsing the board is open to everyone. For this you’ll need a free account. We’ll take you straight to the form afterwards."
+              : "Only member accounts can post lost items or mark them as found. Log in with a member account to continue."}
           </DialogDescription>
         </DialogHeader>
 

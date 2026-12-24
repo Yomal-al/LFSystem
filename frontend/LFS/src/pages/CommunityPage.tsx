@@ -1,55 +1,96 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Check, Plus, Search, X } from "lucide-react";
 import logo from "../assets/logo.svg";
 import "../assets/CommunityPage.css";
+import { loadDashboardFonts } from "./dashboardFonts";
 
-import type { LostItem } from "../api/communityApi";
+import { ApiError, type LostItem } from "../api/communityApi";
+import { useAuth } from "../auth/AuthProvider";
 import { useCommunitySession } from "../api/communitySession";
+import { useFoundNotices } from "../api/useFoundNotices";
 import { useLostItems, useNewestItems } from "../api/useLostItems";
+import { FoundNotices } from "../components/community/FoundNotices";
 import { ReturnedPanel } from "../components/community/ReturnedPanel";
+import { LoadingCard } from "../components/community/LoadingCard";
 import { ItemDetails } from "../components/community/ItemDetails";
 import { NewlyLost } from "../components/community/NewlyLost";
 import { PagedItems } from "../components/community/PagedItems";
-import { PostLostItemDialog } from "../components/PostLostItemDialog";
-import { SignInPrompt, authLink } from "../components/SignInPrompt";
+import { REPORT_PATH, SignInPrompt, authLink, foundPath } from "../components/SignInPrompt";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
-import { Skeleton } from "../components/ui/skeleton";
+
+loadDashboardFonts();
 
 export default function CommunityPage() {
   const session = useCommunitySession();
+  const { user, logout } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const newest = useNewestItems();
   const board = useLostItems(query.trim());
+  const finds = useFoundNotices(session.canPost ? (user?.email ?? null) : null);
+  const [returnedVersion, setReturnedVersion] = useState(0);
 
   const [openItem, setOpenItem] = useState<LostItem | null>(null);
-  const [postOpen, setPostOpen] = useState(false);
+  const [openReturned, setOpenReturned] = useState<LostItem | null>(null);
   const [promptMode, setPromptMode] = useState<"signed-out" | "wrong-role" | null>(null);
-  const [posted, setPosted] = useState(false);
+  const [promptPath, setPromptPath] = useState(REPORT_PATH);
+  // Set by the report and found pages after a successful send.
+  const [notice, setNotice] = useState<{ text: string } | null>(() => {
+    const text = (location.state as { notice?: string } | null)?.notice;
+    return text ? { text } : null;
+  });
   const noticeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!posted) return;
+    if (!notice) return;
     noticeRef.current?.focus();
-    const timer = window.setTimeout(() => setPosted(false), 9000);
+    navigate(".", { replace: true, state: null }); // so a page reload doesn't show it again
+    const timer = window.setTimeout(() => setNotice(null), 9000);
     return () => window.clearTimeout(timer);
-  }, [posted]);
+  }, [notice, navigate]);
 
-  function handlePostClick() {
+  /** Opens a member-only form, or explains what is needed first. */
+  function openForm(path: string, state?: { item: LostItem }) {
     if (session.isLoading) return;
+    setOpenItem(null);
+    setPromptPath(path);
     if (!session.isSignedIn) setPromptMode("signed-out");
     else if (!session.canPost) setPromptMode("wrong-role");
-    else setPostOpen(true);
+    else navigate(path, { state });
   }
 
-  function handlePosted() {
-    setPostOpen(false);
-    setQuery("");
-    setPosted(true);
-    void newest.reload();
-    void board.reload();
+  const currentMember = useRef(user?.email);
+  currentMember.current = user?.email;
+
+  /** These two failures can take the notice off the screen, so the page explains them. */
+  async function answerFind(send: () => Promise<void>) {
+    try {
+      await send();
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      if (status === 401) setNotice({ text: "Your login has ended. Log in again to answer." });
+      if (status === 404 || status === 409) setNotice({ text: "That find was already answered. The list is up to date now." });
+      throw error;
+    }
   }
+
+  async function confirmFind(id: string) {
+    await answerFind(() => finds.confirm(id));
+    setReturnedVersion((version) => version + 1); // it is now a returned item
+  }
+
+  async function rejectFind(id: string) {
+    await answerFind(() => finds.reject(id));
+    if (currentMember.current !== user?.email) return; // logged out in the meantime
+    setNotice({ text: "Your item is back on the board." });
+    void board.reload();
+    void newest.reload();
+  }
+
+  const handlePostClick = () => openForm(REPORT_PATH);
 
   const login = authLink("/login");
 
@@ -81,7 +122,10 @@ export default function CommunityPage() {
           <nav className="lf-cm-header-actions" aria-label="Account">
             {!session.isLoading &&
               (session.isSignedIn ? (
-                <Link className="lf-cm-header-link" to="/home">Dashboard</Link>
+                <>
+                  {!session.canPost && <Link className="lf-cm-header-link" to="/admin">Dashboard</Link>}
+                  <button type="button" className="lf-cm-header-link" onClick={logout}>Log out</button>
+                </>
               ) : (
                 <Link className="lf-cm-header-link" to={login.to} state={login.state}>Log in</Link>
               ))}
@@ -96,21 +140,25 @@ export default function CommunityPage() {
         <h1 className="lf-cm-visually-hidden">Community board</h1>
 
         <div className="lf-cm-main">
-          {posted && (
+          {notice && (
             <div className="lf-cm-notice" role="status" ref={noticeRef} tabIndex={-1}>
               <span className="lf-cm-notice-icon" aria-hidden="true"><Check size={16} /></span>
-              <p>Your lost item is now on the board.</p>
-              <button type="button" className="lf-cm-iconbutton" aria-label="Dismiss message" onClick={() => setPosted(false)}>
+              <p>{notice.text}</p>
+              <button type="button" className="lf-cm-iconbutton" aria-label="Dismiss message" onClick={() => setNotice(null)}>
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
+          )}
+
+          {!board.searching && (
+            <FoundNotices notices={finds.notices} onConfirm={confirmFind} onReject={rejectFind} onClose={finds.close} />
           )}
 
           {!board.searching && <NewlyLost items={newest.items} loading={newest.status === "loading"} onOpen={setOpenItem} />}
 
           <section aria-labelledby="lf-cm-lost-title">
             <div className="lf-cm-section-head">
-              <h2 id="lf-cm-lost-title">{board.searching ? "Search results" : "Lost items"}</h2>
+              <h2 id="lf-cm-lost-title" tabIndex={-1}>{board.searching ? "Search results" : "Lost items"}</h2>
               <p aria-live="polite">
                 {board.status === "ready" && board.total > 0 && (board.searching ? `${board.total} found` : `${board.total} still missing`)}
               </p>
@@ -125,9 +173,7 @@ export default function CommunityPage() {
 
             {board.status === "loading" && (
               <div className="lf-cm-grid" aria-busy="true" aria-label="Loading lost items">
-                {Array.from({ length: 6 }, (_, index) => (
-                  <Skeleton key={index} height={286} style={{ borderRadius: 14 }} />
-                ))}
+                {Array.from({ length: 8 }, (_, index) => <LoadingCard key={index} />)}
               </div>
             )}
 
@@ -173,19 +219,24 @@ export default function CommunityPage() {
           </section>
         </div>
 
-        <ReturnedPanel query={query.trim()} onOpen={setOpenItem} />
+        <ReturnedPanel key={returnedVersion} query={query.trim()} onOpen={setOpenReturned} />
       </main>
 
       <footer className="lf-cm-footer">
-        <p>We never show members’ emails or phone numbers on this board.</p>
-        <Link to="/">Back to LFS home</Link>
+        <p>Emails and phone numbers are never shown publicly on this board.</p>
+        {!session.isSignedIn && <Link to="/">Back to LFS home</Link>}
       </footer>
 
-      <ItemDetails item={openItem} onClose={() => setOpenItem(null)} />
-      <PostLostItemDialog open={postOpen} onOpenChange={setPostOpen} onPosted={handlePosted} />
+      <ItemDetails
+        item={openItem}
+        onClose={() => setOpenItem(null)}
+        onFound={(item) => openForm(foundPath(item.id), { item })}
+      />
+      <ItemDetails item={openReturned} onClose={() => setOpenReturned(null)} />
       <SignInPrompt
         open={promptMode !== null}
         mode={promptMode ?? "signed-out"}
+        returnTo={promptPath}
         onOpenChange={(open) => {
           if (!open) setPromptMode(null);
         }}

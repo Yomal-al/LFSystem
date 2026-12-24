@@ -10,5 +10,5 @@ public record UserDataDTO(
         String lastName,
         String mobileNo,
         String address,
-        String name) {
+        String role) {
 }

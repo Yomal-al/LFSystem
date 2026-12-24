@@ -4,13 +4,13 @@ import { SESSION_CHECK_EVENT } from "../auth/sessionEvents";
 
 export const LOST_ITEMS_PATH = "/api/items/lostitems"; // public GET
 export const ADD_LOST_ITEM_PATH = "/api/items/add_lost_item"; // ROLE_USER POST
-export const PAGE_SIZE = 9;
+export const PAGE_SIZE = 12;
 
 /*
  * ADAPT: these are assumed – change them here if your backend differs.
  *
  *   GET  /api/items/returneditems?page=0&size=5   public, newest first
- *        Lost posts whose item was found, handed over and marked complete.
+ *        Lost posts whose item was found and confirmed by the owner.
  *        Same shape as lostitems, plus: returnedAt, ownerName, finderName, and
  *        canComment (true only when the signed-in user is that owner or finder).
  *   GET  /api/items/{id}/comments                 public
@@ -19,6 +19,14 @@ export const PAGE_SIZE = 9;
  *        The backend must refuse anyone but the item's owner and finder.
  */
 export const RETURNED_ITEMS_PATH = "/api/items/returneditems";
+/*
+ *   GET  /api/items/my_found_items       the signed-in owner's posts that someone found
+ *   POST /api/items/{id}/confirm_found   "it's mine": answers with the finder's phone number
+ *   POST /api/items/{id}/reject_found    "not mine": the post goes back on the board
+ */
+const FOUND_NOTICES_PATH = "/api/items/my_found_items";
+const confirmPath = (id: string) => `/api/items/${encodeURIComponent(id)}/confirm_found`;
+const rejectPath = (id: string) => `/api/items/${encodeURIComponent(id)}/reject_found`;
 export const commentsPath = (itemId: string) => `/api/items/${encodeURIComponent(itemId)}/comments`;
 
 const TOKEN_STORAGE_KEY = "token";
@@ -130,6 +138,25 @@ export type LostItem = {
   canComment: boolean;
   /** Photo address, when the backend sends one. */
   imageUrl: string | null;
+  /** What the owner offers the finder: an amount or a gift. */
+  reward: string | null;
+};
+
+/** Tells an owner that someone may have found their item. */
+export type FoundNotice = {
+  id: string;
+  itemName: string;
+  reward: string | null;
+  ownPhoto: string | null;
+  finderPhoto: string | null;
+  finderName: string | null;
+  foundDate: string | null;
+  foundTime: string | null;
+  foundPlace: string | null;
+  note: string | null;
+  confirmed: boolean;
+  /** Only sent by the backend after the owner has confirmed. */
+  finderPhone: string | null;
 };
 
 export type ItemComment = {
@@ -164,10 +191,11 @@ const FIELD_ALIASES = {
   name: ["itemName", "name", "title"],
   description: ["itemDescription", "description"],
   dateLost: ["dateLost", "itemLostDate", "lostDate", "dateOfLoss", "date_lost"],
-  publishedAt: ["publishedAt", "publishedDate", "publicationDate", "datePublished", "createdAt", "postedAt"],
+  publishedAt: ["publishedAt", "itemPublishedDate", "publishedDate", "publicationDate", "datePublished", "createdAt", "postedAt"],
   status: ["itemStatus", "status"],
   returnedAt: ["returnedAt", "dateReturned", "returnedDate", "completedAt"],
   imageUrl: ["imageUrl", "itemImageUrl", "photoUrl", "image", "itemImage"],
+  reward: ["itemReward", "reward"],
 } as const;
 
 function pick(raw: Raw, keys: readonly string[]): unknown {
@@ -176,6 +204,10 @@ function pick(raw: Raw, keys: readonly string[]): unknown {
     if (value !== undefined && value !== null && value !== "") return value;
   }
   return undefined;
+}
+
+function textOrNull(value: unknown): string | null {
+  return value === undefined || value === null ? null : String(value).trim() || null;
 }
 
 /** Older rows have no itemName – derive a readable title from the description. */
@@ -218,6 +250,7 @@ export function normalizeLostItem(raw: Raw, index: number): LostItem {
     finderName: publicName(raw.finderName),
     canComment: raw.canComment === true,
     imageUrl: toImageUrl(pick(raw, FIELD_ALIASES.imageUrl)),
+    reward: textOrNull(pick(raw, FIELD_ALIASES.reward)),
   };
 }
 
@@ -232,6 +265,17 @@ type PageArgs = { page: number; size?: number; signal?: AbortSignal };
 
 export function fetchLostItems(args: PageArgs): Promise<LostItemsPage> {
   return fetchItems(LOST_ITEMS_PATH, args);
+}
+
+/** There is no address for a single item, so this looks through the board for it. */
+export async function fetchLostItem(id: string, signal?: AbortSignal): Promise<LostItem | null> {
+  for (let page = 0; page < 20; page++) {
+    const data = await fetchLostItems({ page, size: 50, signal });
+    const item = data.items.find((entry) => entry.id === id);
+    if (item) return item;
+    if (!data.hasMore) break;
+  }
+  return null;
 }
 
 export function fetchReturnedItems(args: PageArgs): Promise<LostItemsPage> {
@@ -274,6 +318,37 @@ export async function createLostItem(input: CreateLostItemInput, signal?: AbortS
       dateLost: input.dateLost, // ADAPT if AddItemDTO names it differently
     },
   });
+}
+
+function normalizeNotice(raw: Raw): FoundNotice {
+  const confirmed = raw.confirmed === true;
+  return {
+    id: String(raw.id ?? ""),
+    itemName: textOrNull(raw.itemName) ?? "Item",
+    reward: textOrNull(raw.itemReward),
+    ownPhoto: toImageUrl(raw.imageUrl),
+    finderPhoto: toImageUrl(raw.foundImageUrl),
+    finderName: publicName(raw.finderName),
+    foundDate: textOrNull(raw.itemFoundDate),
+    foundTime: textOrNull(raw.itemFoundTime),
+    foundPlace: textOrNull(raw.itemFoundPlace),
+    note: textOrNull(raw.itemFoundNote),
+    confirmed,
+    finderPhone: confirmed ? textOrNull(raw.finderPhone) : null,
+  };
+}
+
+export async function fetchFoundNotices(signal?: AbortSignal): Promise<FoundNotice[]> {
+  const data = await requestJson<unknown>(FOUND_NOTICES_PATH, { auth: true, signal });
+  return Array.isArray(data) ? (data as Raw[]).map(normalizeNotice).filter((notice) => notice.id) : [];
+}
+
+export async function confirmFound(id: string): Promise<FoundNotice> {
+  return normalizeNotice(await requestJson<Raw>(confirmPath(id), { method: "POST", auth: true }));
+}
+
+export async function rejectFound(id: string): Promise<void> {
+  await requestJson<unknown>(rejectPath(id), { method: "POST", auth: true });
 }
 
 /** Only the owner and the finder speak here, so a comment from anyone else gives null. */

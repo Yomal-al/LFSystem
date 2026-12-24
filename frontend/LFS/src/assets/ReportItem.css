@@ -1,0 +1,62 @@
+/*
+  The "report an item" page. The panel and form come from UserDashboard.css and
+  keep that look; only the text is a little larger, so it is easy to read.
+*/
+.uv-report-page { display: block; }
+.uv-report-top { display: flex; width: min(1336px, calc(100% - 48px)); min-height: 72px; align-items: center; justify-content: space-between; gap: 16px; margin: 0 auto; }
+.uv-report-brand { display: inline-flex; align-items: center; gap: 10px; font: 800 20px Manrope, sans-serif; letter-spacing: -.5px; }
+.uv-report-back { display: inline-flex; min-height: 44px; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.uv-report-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+.uv-report-page .uv-form-panel { width: min(1336px, calc(100% - 48px)); margin: 12px auto 48px; padding: 26px 24px 24px; }
+.uv-report-page .uv-eyebrow { color: #7d8076; font-size: 11px; }
+.uv-report-page .uv-form-intro h1 { margin: 10px 0 0; color: #273029; font: 650 23px/1.25 Manrope, sans-serif; letter-spacing: -.6px; }
+.uv-report-page .uv-form-intro > p { max-width: 300px; margin: 10px 0 18px; color: #6f736a; font-size: 14px; line-height: 1.65; }
+.uv-report-page .uv-private-note { max-width: 320px; align-items: center; gap: 8px; color: #587053; font-size: 12.5px; }
+
+/* The lost item, shown beside the "found" form */
+.uv-found-item { display: flex; max-width: 320px; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 0; border-block: 1px solid #e4e5dd; }
+.uv-found-item img { width: 64px; height: 64px; flex: none; object-fit: cover; }
+.uv-found-item > div { display: grid; min-width: 0; gap: 3px; }
+.uv-found-item strong { color: #273029; font-size: 15px; overflow-wrap: anywhere; }
+.uv-found-item span { color: #6f736a; font-size: 13px; overflow-wrap: anywhere; }
+
+.uv-report-wait { display: grid; grid-column: 1 / -1; justify-items: start; gap: 12px; margin: 0; padding: 24px 0; color: #4d5149; font-size: 15px; }
+.uv-report-wait h1 { margin: 0; color: #273029; font: 650 23px/1.25 Manrope, sans-serif; letter-spacing: -.6px; }
+.uv-report-wait p { margin: 0 0 6px; }
+
+.uv-report-page .uv-form-grid { gap: 18px 12px; }
+.uv-report-page .uv-field { align-content: start; gap: 8px; color: #4d5149; font-size: 13px; }
+.uv-report-page .uv-field input:not([type=file]) { height: 42px; }
+.uv-report-page .uv-field input:not([type=file]), .uv-report-page .uv-field textarea { border-color: #dfe0d7; padding: 10px 12px; font-size: 14px; }
+.uv-report-page .uv-field textarea { min-height: 92px; padding-bottom: 26px; }
+.uv-report-page .uv-field input::placeholder, .uv-report-page .uv-field textarea::placeholder { color: #85887e; opacity: 1; }
+.uv-report-page .uv-field > small { right: 14px; bottom: 9px; color: #7d8076; font-size: 12px; }
+.uv-report-page .uv-field-hint { margin: 0; color: #7d8076; font-size: 12px; font-weight: 400; }
+
+.uv-report-page .uv-upload-zone { min-height: 70px; gap: 13px; padding: 11px 13px; }
+.uv-report-page .uv-upload-icon { width: 42px; height: 42px; }
+.uv-report-page .uv-upload-zone strong, .uv-report-page .uv-image-preview strong { color: #4d5149; font-size: 13.5px; }
+.uv-report-page .uv-upload-zone small, .uv-report-page .uv-image-preview small { color: #7d8076; font-size: 12px; }
+.uv-report-page .uv-browse-button { gap: 7px; padding: 9px 12px; color: #4d5149; font-size: 12.5px; }
+.uv-report-page .uv-image-preview { gap: 14px; padding: 10px; }
+.uv-report-page .uv-image-preview img { width: 92px; height: 74px; }
+.uv-report-page .uv-image-preview > div { min-width: 0; }
+.uv-report-page .uv-image-preview button { min-height: 28px; font-size: 13px; }
+
+.uv-report-page .uv-inline-error { margin-top: 14px; padding: 11px 13px; font-size: 13.5px; }
+.uv-report-page .uv-form-footer { gap: 16px; margin-top: 18px; }
+.uv-report-page .uv-form-footer > span { color: #7d8076; font-size: 12px; }
+.uv-report-page .uv-primary-button { min-height: 46px; padding: 0 18px; font-size: 14px; font-weight: 700; }
+.uv-report-page button:focus-visible, .uv-report-page a:focus-visible { outline: 3px solid #6f9c83; outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .uv-report-page .uv-form-intro > p { max-width: 460px; }
+}
+@media (max-width: 520px) {
+  .uv-report-top, .uv-report-page .uv-form-panel { width: calc(100% - 32px); }
+  .uv-report-page .uv-form-panel { margin-top: 4px; padding: 20px 16px; }
+  /* below 16px, iPhones zoom the page when a field is tapped */
+  .uv-report-page .uv-field input:not([type=file]), .uv-report-page .uv-field textarea { font-size: 16px; }
+  .uv-report-page .uv-browse-button { display: none; }
+}
