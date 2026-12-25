@@ -319,8 +319,12 @@ article.lf-cm-card:hover { box-shadow: 0 1px 4px rgba(8, 36, 31, 0.16); }
 .lf-cm-details dt { color: rgba(11, 14, 20, 0.66); font-size: 14px; }
 .lf-cm-details > div { min-width: 0; }
 .lf-cm-details dd { overflow-wrap: anywhere; font-size: 16px; font-weight: 600; }
-.lf-cm-details-found { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--lf-line); }
-.lf-cm-details-found p { font-size: 16px; }
+.lf-cm-details-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--lf-line); }
+.lf-cm-details-row + .lf-cm-details-row { margin-top: 12px; padding-top: 0; border-top: 0; }
+.lf-cm-details-row > p { font-size: 16px; }
+.lf-cm-details-row .lf-cm-btn { flex: none; min-width: 148px; } /* "Link copied" must not change its size */
+.lf-cm-share-link { display: grid; gap: 6px; margin-top: 12px; }
+.lf-cm-share-link p { color: rgba(11, 14, 20, 0.7); font-size: 14px; }
 
 /* ───────────── "Someone found your item" ───────────── */
 .lf-cm-finds { display: grid; gap: 12px; }
@@ -453,6 +457,7 @@ article.lf-cm-card:hover { box-shadow: 0 1px 4px rgba(8, 36, 31, 0.16); }
   background: var(--lf-green-soft);
   color: var(--lf-green);
 }
+.lf-cm-dialog-title:focus { outline: none; }
 .lf-cm .lf-cm-dialog-title { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.05em; line-height: 1.15; color: var(--lf-ink); }
 .lf-cm .lf-cm-dialog-copy { margin: 0; color: rgba(11, 14, 20, 0.62); font-size: 14px; line-height: 1.6; }
 .lf-cm-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }

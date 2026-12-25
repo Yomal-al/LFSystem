@@ -62,6 +62,12 @@ function OpenDialog({ className = "", children, ...props }: HTMLAttributes<HTMLD
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     dialog.showModal();
+    // The browser focuses the first button, which would open a long popup scrolled past its start.
+    const start = dialog.querySelector<HTMLElement>("[data-first-focus]");
+    if (start) {
+      start.focus();
+      dialog.scrollTop = 0;
+    }
     return () => {
       dialog.close(); // also returns focus to the button that opened it
       document.body.style.overflow = previousOverflow;

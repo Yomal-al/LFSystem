@@ -267,15 +267,23 @@ export function fetchLostItems(args: PageArgs): Promise<LostItemsPage> {
   return fetchItems(LOST_ITEMS_PATH, args);
 }
 
-/** There is no address for a single item, so this looks through the board for it. */
-export async function fetchLostItem(id: string, signal?: AbortSignal): Promise<LostItem | null> {
+/** There is no address for a single item, so this looks through a list for it. */
+async function findItem(path: string, id: string, signal?: AbortSignal): Promise<LostItem | null> {
   for (let page = 0; page < 20; page++) {
-    const data = await fetchLostItems({ page, size: 50, signal });
+    const data = await fetchItems(path, { page, size: 50, signal });
     const item = data.items.find((entry) => entry.id === id);
     if (item) return item;
     if (!data.hasMore) break;
   }
   return null;
+}
+
+export function fetchLostItem(id: string, signal?: AbortSignal): Promise<LostItem | null> {
+  return findItem(LOST_ITEMS_PATH, id, signal);
+}
+
+export function fetchReturnedItem(id: string, signal?: AbortSignal): Promise<LostItem | null> {
+  return findItem(RETURNED_ITEMS_PATH, id, signal);
 }
 
 export function fetchReturnedItems(args: PageArgs): Promise<LostItemsPage> {
