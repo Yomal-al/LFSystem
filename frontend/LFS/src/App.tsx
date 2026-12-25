@@ -6,6 +6,7 @@ import { homePath } from "./auth/redirect";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { LoadingScreen } from "./components/LoadingScreen";
 import { ScrollToTop } from "./components/ScrollToTop";
+import { ServerStatus } from "./components/ServerStatus";
 
 const loadCommunity = () => import("./pages/CommunityPage");
 const loadAuth = () => import("./pages/AuthenticationPage");
@@ -55,6 +56,7 @@ export default function App() {
     <ErrorBoundary>
       <AuthProvider>
         <ScrollToTop />
+        <ServerStatus />
         <Suspense fallback={<LoadingScreen />}>
           <Routes>
             {/* Open to everyone, signed in or not */}
