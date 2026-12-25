@@ -8,12 +8,14 @@ import { loadDashboardFonts } from "./dashboardFonts";
 import { ApiError, type LostItem } from "../api/communityApi";
 import { useAuth } from "../auth/AuthProvider";
 import { useCommunitySession } from "../api/communitySession";
+import { linkedItemId } from "../api/itemLink";
 import { useFoundNotices } from "../api/useFoundNotices";
 import { useLostItems, useNewestItems } from "../api/useLostItems";
 import { FoundNotices } from "../components/community/FoundNotices";
 import { ReturnedPanel } from "../components/community/ReturnedPanel";
 import { LoadingCard } from "../components/community/LoadingCard";
 import { ItemDetails } from "../components/community/ItemDetails";
+import { LinkedItem } from "../components/community/LinkedItem";
 import { NewlyLost } from "../components/community/NewlyLost";
 import { PagedItems } from "../components/community/PagedItems";
 import { REPORT_PATH, SignInPrompt, authLink, foundPath } from "../components/SignInPrompt";
@@ -32,6 +34,10 @@ export default function CommunityPage() {
   const board = useLostItems(query.trim());
   const finds = useFoundNotices(session.canPost ? (user?.email ?? null) : null);
   const [returnedVersion, setReturnedVersion] = useState(0);
+
+  // Set when the page was opened from a shared link, until that popup is closed.
+  const linkedId = linkedItemId(location.search);
+  const closeLinked = () => navigate(".", { replace: true });
 
   const [openItem, setOpenItem] = useState<LostItem | null>(null);
   const [openReturned, setOpenReturned] = useState<LostItem | null>(null);
@@ -56,10 +62,13 @@ export default function CommunityPage() {
   function openForm(path: string, state?: { item: LostItem }) {
     if (session.isLoading) return;
     setOpenItem(null);
+    if (session.canPost) {
+      navigate(path, { state });
+      return;
+    }
+    if (linkedId) closeLinked();
     setPromptPath(path);
-    if (!session.isSignedIn) setPromptMode("signed-out");
-    else if (!session.canPost) setPromptMode("wrong-role");
-    else navigate(path, { state });
+    setPromptMode(session.isSignedIn ? "wrong-role" : "signed-out");
   }
 
   const currentMember = useRef(user?.email);
@@ -233,6 +242,14 @@ export default function CommunityPage() {
         onFound={(item) => openForm(foundPath(item.id), { item })}
       />
       <ItemDetails item={openReturned} onClose={() => setOpenReturned(null)} />
+      {linkedId && (
+        <LinkedItem
+          key={linkedId}
+          id={linkedId}
+          onClose={closeLinked}
+          onFound={(item) => openForm(foundPath(item.id), { item })}
+        />
+      )}
       <SignInPrompt
         open={promptMode !== null}
         mode={promptMode ?? "signed-out"}
