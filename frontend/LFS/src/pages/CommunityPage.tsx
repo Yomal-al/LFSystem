@@ -99,6 +99,19 @@ export default function CommunityPage() {
     void newest.reload();
   }
 
+  // The server was asleep and has just woken up, so load the items again.
+  const reloadBoard = board.reload;
+  const reloadNewest = newest.reload;
+  useEffect(() => {
+    const onReady = () => {
+      void reloadBoard();
+      void reloadNewest();
+      setReturnedVersion((version) => version + 1);
+    };
+    window.addEventListener("lf-server-ready", onReady);
+    return () => window.removeEventListener("lf-server-ready", onReady);
+  }, [reloadBoard, reloadNewest]);
+
   const handlePostClick = () => openForm(REPORT_PATH);
 
   const login = authLink("/login");
