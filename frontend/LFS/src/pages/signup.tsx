@@ -1,14 +1,20 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { SocialButton } from "../components/socialButton.tsx";
+import { Turnstile } from "../components/Turnstile";
+import { GoogleSignIn } from "../components/GoogleSignIn";
+
 // @ts-ignore — uses the existing frontend Axios client
 import api from "../../api.js";
 
 export default function SignUp() {
+
     const navigate = useNavigate();
     const location = useLocation();
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
+    const [humanToken, setHumanToken] = useState("");
+    const [check, setCheck] = useState(0);
 
     async function handleSignUp(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -28,12 +34,14 @@ export default function SignUp() {
                 address: formData.get("address"),
             };
 
-            await api.post("/signup", signupData);
+            await api.post("/signup", signupData, { headers: { "X-Turnstile-Token": humanToken } });
             navigate(`/login${location.search}`, { state: location.state });
         } catch {
             setError("Unable to create your account. Check your details or connection.");
         } finally {
             setBusy(false);
+            setHumanToken("");
+            setCheck((count) => count + 1);
         }
     }
 
@@ -94,9 +102,7 @@ export default function SignUp() {
                     autoComplete="street-address"
                 />
 
-                <div className="flex min-h-12 items-center rounded-lg border border-dashed border-black/25 px-3 py-3 text-xs leading-relaxed text-black/50 dark:border-white/20 dark:text-white/50" aria-label="Cloudflare Turnstile placeholder">
-                    Cloudflare bot verification will appear here
-                </div>
+                    <Turnstile key={check} onToken={setHumanToken} />
 
                 {error && <p className="text-sm leading-relaxed text-red-600" role="alert">{error}</p>}
 
@@ -105,7 +111,7 @@ export default function SignUp() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
-                    <SocialButton icon={<GoogleIcon />} label="Sign up with Google" />
+                    <GoogleSignIn onError={setError} />
                     <SocialButton icon={<AppleIcon />} label="Sign up with Apple" />
                 </div>
 
@@ -120,7 +126,7 @@ export default function SignUp() {
 
                 <button
                     type="submit"
-                    disabled={busy}
+                    disabled={busy || !humanToken}
                     className="disabled:cursor-wait disabled:opacity-60 mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] border border-black/40 bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:border-white/40 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
                 >
                     {busy ? "Creating account…" : "Create account"}

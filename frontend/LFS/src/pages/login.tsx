@@ -5,6 +5,8 @@ import { SocialButton } from "../components/socialButton.tsx";
 import api from "../../api.js";
 import { useAuth } from "../auth/AuthProvider";
 import { afterLoginPath } from "../auth/redirect";
+import { Turnstile } from "../components/Turnstile";
+import { GoogleSignIn } from "../components/GoogleSignIn";
 
 // Avoids calling /api/api/signin when the Axios base URL already ends in /api.
 const SIGN_IN_PATH = /\/api\/?$/.test(String(api.defaults?.baseURL ?? "")) ? "/signin" : "/api/signin";
@@ -15,8 +17,14 @@ export default function SignIn() {
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const { refreshSession } = useAuth();
+    const [humanToken, setHumanToken] = useState("");
+    const [check, setCheck] = useState(0);
+
+
+
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+
         event.preventDefault();
         if (busy) return;
         setError("");
@@ -25,11 +33,13 @@ export default function SignIn() {
         const formData = new FormData(event.currentTarget);
         let newToken = "";
 
+
+
         try {
             const response = await api.post(SIGN_IN_PATH, {
                 email: formData.get("email"),
                 password: formData.get("password"),
-            });
+            }, { headers: { "X-Turnstile-Token": humanToken } });
 
             const token = response.data.token;
             if (typeof token !== "string" || !token) {
@@ -48,7 +58,8 @@ export default function SignIn() {
             setError("Unable to sign in. Check your credentials or connection.");
         } finally {
             setBusy(false);
-        }
+            setHumanToken("");
+            setCheck((count) => count + 1);        }
     }
 
     return (
@@ -63,7 +74,7 @@ export default function SignIn() {
             </header>
 
             <div className="mt-7 grid grid-cols-1 gap-3 sm:mt-10 sm:grid-cols-2 sm:gap-4">
-                <SocialButton icon={<GoogleIcon />} label="Continue with Google" />
+                <GoogleSignIn onError={setError} />
                 <SocialButton icon={<AppleIcon />} label="Continue with Apple" />
             </div>
 
@@ -105,9 +116,11 @@ export default function SignIn() {
                     </a>
                 </div>
 
+                <Turnstile key={check} onToken={setHumanToken} />
+
                 <button
                     type="submit"
-                    disabled={busy}
+                    disabled={busy || !humanToken}
                     className="disabled:cursor-wait disabled:opacity-60 mt-2 flex min-h-12 w-full items-center justify-center rounded-[10px] bg-black px-4 py-3 text-base font-medium text-white transition-colors hover:bg-black/85 dark:bg-white dark:text-black dark:hover:bg-white/85 sm:mt-4 sm:text-lg"
                 >
                     {busy ? "Signing in…" : "Sign in"}

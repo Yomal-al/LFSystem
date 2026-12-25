@@ -35,11 +35,12 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/health").permitAll()
                         .requestMatchers(HttpMethod.POST,
-                                 "/api/signup", "/api/signin" ).permitAll()
+                                 "/api/signup", "/api/signin","/api/google" ).permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET,
                                 "/api/items/lostitems", "/api/items/returneditems").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/items/my_found_items").hasRole("USER")                        .requestMatchers(HttpMethod.POST, "/api/registerAdmin").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/items/my_found_items").hasRole("USER")
+                        .requestMatchers(HttpMethod.POST, "/api/registerAdmin").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/items/add_lost_item", "/api/items/add_found_item",
                                 "/api/items/*/confirm_found", "/api/items/*/reject_found").hasRole("USER")
@@ -61,7 +62,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(List.of("http://localhost:5173","https://www.lfsystem.tech" ,"https://lfsystem.pages.dev"));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE"));
-        config.setAllowedHeaders(List.of("Content-Type", "Authorization", "X-XSRF-TOKEN"));
+        config.setAllowedHeaders(List.of("Content-Type", "Authorization", "X-XSRF-TOKEN","X-Turnstile-Token"));
         config.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
