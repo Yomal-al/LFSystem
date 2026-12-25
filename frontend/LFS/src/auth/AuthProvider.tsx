@@ -57,7 +57,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUnreachable(false);
         return null;
       }
-      const { data } = await api.get("/me", { timeout: 10000 });
+      const { data } = await api.get("/me", { timeout: 90000 });
       const { email, role } = data ?? {};
       if (typeof email !== "string" || (role !== "USER" && role !== "ADMIN")) throw new Error("Invalid session response");
       if (!isCurrent()) return null;

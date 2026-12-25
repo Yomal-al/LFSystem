@@ -12,3 +12,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         </BrowserRouter>
     </React.StrictMode>
 );
+
+const backend = String(import.meta.env.VITE_API_URL ?? "").replace(/\/api\/?$/, "");
+if (backend) fetch(`${backend}/health`, { mode: "no-cors" }).catch(() => {});
