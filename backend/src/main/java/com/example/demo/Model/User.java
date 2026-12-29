@@ -53,6 +53,9 @@ public class User {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @JsonIgnore
+    @Column(name = "google_sub", unique = true)
+    private String googleSub;
 
 
     public enum Role {
