@@ -68,11 +68,19 @@ export function GoogleSignIn({ onError }: { onError: (message: string) => void }
                     callback: ({ credential }) => void latest.current(credential),
                 });
                 box.current.replaceChildren();
-                window.google.accounts.id.renderButton(box.current, { theme: "outline", size: "large", text: "continue_with" });
+                window.google.accounts.id.renderButton(box.current, {
+                    theme: "filled_black",
+                    size: "large",
+                    text: "continue_with",
+                    logo_alignment: "center",
+                    locale: "en",
+                    width: Math.min(400, box.current.clientWidth), // 400 is Google's limit
+                });
             })
             .catch(() => undefined); // email login still works
         return () => { gone = true; };
     }, []);
 
-    return <div ref={box} className="flex min-h-10 justify-center" />;
+    // This must stay Google's own, visible button: it ignores clicks when it is hidden or see-through.
+    return <div ref={box} className="mx-auto h-10 w-full max-w-[400px] overflow-hidden rounded-[10px] [color-scheme:light]" />;
 }
